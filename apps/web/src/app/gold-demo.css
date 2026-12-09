@@ -1,0 +1,268 @@
+/* Landing-page demo (gold-demo.tsx).
+   Palette: gold #F5AA00, highlight #FFD36A, black #101010, cream #FFF8E8.
+   Positions come from the layout chosen in gold-demo.tsx as custom properties (wide: 720 x 600,
+   narrow: 320 x 710), so these rules serve both layouts. `data-s` is the stage (1-7) and `data-p`
+   the phase inside it. Movement is transform and opacity (the three ranked cards also change size
+   once), 400-700 ms on the kit's easing, staggered 110-130 ms. Nothing animates a blur. */
+.gd { --g: #f5aa00; --g-hi: #ffd36a; --g-deep: #c98500; --gd-ink: #101010; --gd-soft: #5c5132; --gd-e: cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; color: var(--gd-ink); }
+
+/* Before the layout is measured the frame only reserves its room. */
+.gd-frame { --gd-k: 1; position: relative; width: 100%; max-width: 720px; aspect-ratio: 720 / 600; }
+@media (max-width: 640px) { .gd-frame { max-width: 380px; aspect-ratio: 320 / 710; } }
+.gd[data-layout] .gd-frame { max-width: none; aspect-ratio: auto; height: calc(var(--H) * var(--gd-k)); }
+/* First appearance only: the frame fades in (0-0.6 s). It never moves or changes size, then or later. */
+.gd .gd-frame { opacity: 0; transition: opacity 600ms ease; }
+.gd.is-in .gd-frame { opacity: 1; }
+.gd .gd-bar { opacity: 0; transition: opacity 600ms ease; }
+.gd.is-in .gd-bar { opacity: 1; }
+/* soft light behind the panel */
+.gd-frame::before { content: ''; position: absolute; inset: -9%; z-index: -1; background: radial-gradient(closest-side, rgba(255, 211, 106, 0.42), rgba(255, 211, 106, 0) 100%); pointer-events: none; }
+
+/* the panel: warm translucent glass. Its rim and glow are the outline artwork below. */
+.gd-canvas { position: absolute; left: 0; top: 0; width: var(--W); height: var(--H); transform: scale(var(--gd-k)); transform-origin: 0 0; overflow: hidden; border-radius: var(--radius); background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(255, 248, 232, 0.72)); box-shadow: 0 18px 40px rgba(180, 110, 0, 0.14); font-size: var(--fs); line-height: 1.3; text-align: left; }
+.gd-canvas * { box-sizing: border-box; }
+/* the page caps every image at its container's width; the layers here are sized on purpose */
+.gd .gd-canvas img { max-width: none; }
+.gd-canvas[data-run='0'] *, .gd-canvas[data-run='0'] *::before, .gd-canvas[data-run='0'] *::after { animation-play-state: paused !important; }
+
+/* The outline: the kit's golden glass edge, cut from the approved artwork (1468 x 1071, luminous
+   outer edge at x 80-1376, y 70-987). That edge is lined up with the panel's own edge and the glow
+   spills outside it. The panel is not the artwork's shape, so it is drawn as a nine-slice frame:
+   the corners keep their proportions and only the straight runs stretch. --os is the drawing size
+   chosen per layout so the artwork's corner matches the panel's. */
+.gd-outline { --o: calc(var(--os) * var(--gd-k)); position: absolute; z-index: 2; box-sizing: border-box; left: calc(-80px * var(--o)); top: calc(-70px * var(--o)); width: calc(var(--W) * var(--gd-k) + 172px * var(--o)); height: calc(var(--H) * var(--gd-k) + 154px * var(--o)); border-style: solid; border-color: transparent; border-width: calc(220px * var(--o)) calc(240px * var(--o)) calc(232px * var(--o)) calc(230px * var(--o)); border-image: url('/gold/component-outline.png') 220 240 232 230 stretch; pointer-events: none; }
+.gd:not([data-layout]) .gd-outline { display: none; }
+
+/* panel decoration, clipped by the panel */
+.gd-corner { position: absolute; z-index: 0; right: 0; top: 0; width: 25%; height: auto; pointer-events: none; }
+.gd-floor { position: absolute; z-index: 0; left: 0; bottom: 0; width: 100%; height: var(--floor); pointer-events: none; transition: transform 700ms var(--gd-e), opacity 500ms ease; }
+.gd-canvas:is([data-s='4'], [data-s='5']) .gd-floor { transform: translateY(26%); opacity: 0.85; }
+
+/* ---- step heading ---- */
+.gd-head { position: absolute; z-index: 5; left: var(--hx); right: 16%; top: var(--hy); display: flex; align-items: flex-start; gap: calc(var(--hb) * 0.36); pointer-events: none; }
+.gd-head > b, .gd-head strong, .gd-head span { opacity: 0; transition: opacity 300ms ease, transform 0s linear 300ms; }
+.gd-head > b { transform: scale(0.94); }
+.gd-head strong, .gd-head span { transform: translateY(10px); }
+.gd-head.is-on > b { opacity: 1; transform: none; transition: opacity 450ms ease 200ms, transform 450ms var(--gd-e) 200ms; }
+.gd-head.is-on strong { opacity: 1; transform: none; transition: opacity 500ms ease 300ms, transform 500ms var(--gd-e) 300ms; }
+.gd-head.is-on span { opacity: 1; transform: none; transition: opacity 500ms ease 380ms, transform 500ms var(--gd-e) 380ms; }
+.gd-head > b { flex: none; display: grid; place-items: center; width: var(--hb); height: var(--hb); border-radius: 28%; background: linear-gradient(160deg, var(--g-hi), var(--g)); color: #fff; font-size: calc(var(--hb) * 0.52); font-weight: 700; box-shadow: 0 5px 12px rgba(245, 170, 0, 0.4); }
+.gd-head strong { display: block; font-size: var(--ht); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+.gd-head span { display: block; margin-top: 3px; font-size: var(--hs); line-height: 1.3; color: #3d3626; }
+
+/* ---- the photo (stages 1 and 6) ---- */
+.gd-photo { position: absolute; z-index: 1; left: 0; top: 0; width: var(--pw); transform: var(--p1); transform-origin: 50% 100%; transition: transform 700ms var(--gd-e), opacity 700ms ease; }
+.gd-photo img { display: block; width: 100%; height: auto; object-fit: contain; }
+.gd-canvas[data-s='1'][data-p='0'] .gd-photo { transition-delay: 500ms; }
+.gd-canvas[data-s='1'][data-p='1'] .gd-photo { opacity: 0; transition: opacity 300ms ease; }
+.gd-canvas:is([data-s='0'], [data-s='7']) .gd-photo { opacity: 0; transform: var(--p1-in); transition: opacity 300ms ease, transform 0s linear 300ms; }
+.gd-canvas:is([data-s='2'], [data-s='3'], [data-s='4'], [data-s='5']) .gd-photo { opacity: 0; transition: opacity 300ms ease; }
+.gd-canvas[data-s='6'] .gd-photo { transform: var(--p6); transition-delay: 200ms; }
+
+/* ---- the customer's voice request: a compact transcription card ----
+   Stage 1: above the customer, its tail towards her and her phone. From the handoff on: above the
+   agent, centred on the halo. One element, moved between the two places in the panel's own layout. */
+.gd-bubble { position: absolute; z-index: 4; left: 0; top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 7px 10px; width: var(--bw); padding: 12px 14px 12px 12px; border-radius: 18px; border: 1px solid var(--g); background: linear-gradient(180deg, #ffffff, #fff4d8); box-shadow: 0 6px 20px rgba(245, 170, 0, 0.16); color: #171717; transform: var(--b1); transform-origin: var(--tail1) calc(100% + 7px); transition: transform 450ms cubic-bezier(0.45, 0, 0.55, 1), opacity 300ms ease; }
+.gd-mic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(160deg, var(--g-hi), var(--g)); color: #fff; box-shadow: 0 3px 8px rgba(245, 170, 0, 0.32); }
+.gd-say { min-width: 0; }
+.gd-say small { position: relative; display: block; height: 15px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; color: #8a6510; }
+.gd-say small span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity 300ms ease; }
+.gd-say small .is-2 { opacity: 0; }
+.gd-say p { margin: 1px 0 0; font-size: calc(var(--fs) + 0.5px); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+/* from the handoff on the label names whose request it is */
+.gd-canvas:not([data-s='0']):not([data-s='7']):not([data-s='1'][data-p='0']) .gd-say .is-1 { opacity: 0; }
+.gd-canvas:not([data-s='0']):not([data-s='7']):not([data-s='1'][data-p='0']) .gd-say .is-2 { opacity: 1; }
+/* the transcript arrives in three groups while the bars move (1.6-2.35 s); its room is reserved */
+.gd-w { display: inline-block; transition: opacity 260ms ease, transform 320ms var(--gd-e); }
+.gd-canvas:is([data-s='0'], [data-s='7']) .gd-w { opacity: 0; transform: translateY(4px); transition: none; }
+.gd-canvas[data-s='1'][data-p='0'] .gd-w { transition-delay: calc(1600ms + var(--w) * 250ms); }
+/* the waveform, inside the card under the transcript: bars beat about their own centres, then rest */
+.gd-voice { grid-column: 2; display: flex; align-items: center; gap: 3px; height: 18px; }
+.gd-voice i { flex: none; width: 3px; height: var(--h); border-radius: 2px; background: var(--g); transition: transform 300ms ease, opacity 300ms ease; }
+.gd-canvas:is([data-s='0'], [data-s='7']) .gd-voice i { transform: scaleY(0.3); opacity: 0.5; transition: none; }
+.gd-canvas[data-s='1'][data-p='0'] .gd-voice i { animation: gd-bar var(--beat) ease-in-out calc(1600ms + var(--vd)) 5 alternate backwards; }
+/* settled once the request has been handed on */
+.gd-canvas:not([data-s='0']):not([data-s='7']):not([data-s='1'][data-p='0']) .gd-voice i { transform: scaleY(0.55); opacity: 0.55; }
+@keyframes gd-bar { from { transform: scaleY(0.3); opacity: 0.5; } to { transform: scaleY(1); opacity: 1; } }
+/* the tail: a small square turned on its corner, sharing the card's border so the join is clean */
+.gd-tail { position: absolute; left: 0; bottom: -6px; width: 11px; height: 11px; margin-left: -5.5px; border-right: 1px solid var(--g); border-bottom: 1px solid var(--g); border-bottom-right-radius: 3px; background: linear-gradient(135deg, rgba(255, 244, 216, 0) 49%, #fff4d8 50%); transform: translateX(var(--tail1)) rotate(45deg); transition: transform 450ms cubic-bezier(0.45, 0, 0.55, 1); }
+.gd-canvas:not([data-s='0']):not([data-s='7']):not([data-s='1'][data-p='0']) .gd-tail { transform: translateX(var(--tail2)) rotate(45deg); }
+
+/* entrance (1.2-1.52 s): opacity, an 8 px rise and scale from .97, easing out */
+.gd-canvas:is([data-s='0'], [data-s='7']) .gd-bubble { opacity: 0; transform: var(--b1-out); transition: opacity 250ms ease, transform 0s linear 250ms; }
+.gd-canvas[data-s='1'][data-p='0'] .gd-bubble { transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 1200ms, opacity 320ms ease-out 1200ms; }
+/* handoff and after: above the agent */
+.gd-canvas[data-s='1'][data-p='1'] .gd-bubble, .gd-canvas:is([data-s='2'], [data-s='3']) .gd-bubble { transform: var(--b2); }
+.gd-canvas:is([data-s='4'], [data-s='5'], [data-s='6']) .gd-bubble { opacity: 0; transform: var(--b2-out); }
+
+/* ---- the customer's agent: glow and halo are layers behind the robot artwork ---- */
+.gd-agent { position: absolute; z-index: 3; left: var(--ax); top: var(--ay); display: grid; justify-items: center; width: var(--aw); opacity: 0; transform: translateY(12px) scale(0.84); transition: transform 600ms var(--gd-e), opacity 400ms ease; }
+.gd-bot { position: relative; display: grid; place-items: center; width: var(--robot); }
+.gd-bot-art { position: relative; display: block; width: 100%; height: auto; animation: gd-float 3200ms ease-in-out infinite; }
+.gd-bot-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--halo) * 1.9); height: calc(var(--halo) * 1.9); margin: calc(var(--halo) * -0.95) 0 0 calc(var(--halo) * -0.95); background: url('/gold/robot-ambient-glow.png') center / contain no-repeat; pointer-events: none; }
+/* The ring: a box exactly the size of the halo's luminous stroke (diameter --halo), centred on the
+   robot. The kit's halo picture is drawn inside it at 112.7% because its ring is 284 of its 320 px.
+   The node is positioned on this box, so it is on the stroke's centre line at 3 o'clock; the ring
+   only breathes in brightness, never in size, so the node and the links stay attached to it. */
+.gd-ring { position: absolute; left: 50%; top: 50%; width: var(--halo); height: var(--halo); margin: calc(var(--halo) * -0.5) 0 0 calc(var(--halo) * -0.5); pointer-events: none; }
+.gd-node { position: absolute; left: 100%; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 1.5px #fffdf4, 0 0 6px 1px rgba(245, 170, 0, 0.55); transform: translate(-50%, -50%); }
+.gd-node::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 190, 45, 0.5), rgba(255, 190, 45, 0) 70%); animation: gd-node 2400ms ease-in-out infinite; }
+@keyframes gd-node { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.gd-bot-halo { position: absolute; left: 50%; top: 50%; width: 112.676%; height: 112.676%; margin: -56.338% 0 0 -56.338%; animation: gd-halo 3200ms ease-in-out infinite; pointer-events: none; }
+.gd-agent em { position: relative; margin-top: calc(var(--robot) * -0.04); padding: 3px 14px; border-radius: 999px; background: #fffdf9; font-style: normal; font-size: calc(var(--fs) - 0.5px); font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgba(149, 96, 0, 0.16); }
+.gd-canvas[data-s='1'][data-p='1'] .gd-agent { opacity: 1; transform: none; transition-delay: 250ms; }
+.gd-canvas:is([data-s='2'], [data-s='3']) .gd-agent { opacity: 1; transform: none; }
+@keyframes gd-float { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
+@keyframes gd-halo { 0%, 100% { opacity: 0.78; } 50% { opacity: 1; } }
+
+.gd-agent-status { position: absolute; z-index: 3; left: var(--stx); top: var(--sty); width: var(--stw); height: 30px; font-size: calc(var(--fs) - 1.5px); font-weight: 600; color: var(--gd-soft); }
+.gd-agent-status > span { position: absolute; left: 50%; top: 0; display: inline-flex; align-items: center; gap: 7px; padding: 4px 13px 4px 10px; border-radius: 999px; border: 1px solid #f6e2ae; background: #fff6dc; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); transition: opacity 350ms ease, transform 450ms var(--gd-e); }
+.gd-agent-status svg { color: var(--g-deep); }
+.gd-spin { width: 14px; height: 14px; border-radius: 50%; border: 2.5px dotted var(--g); animation: gd-turn 2400ms linear infinite; }
+@keyframes gd-turn { to { transform: rotate(360deg); } }
+.gd-canvas[data-s='2'] .gd-agent-status .is-a { opacity: 1; transform: translate(-50%, 0); transition-delay: 700ms; }
+.gd-canvas[data-s='3'] .gd-agent-status .is-b { opacity: 1; transform: translate(-50%, 0); transition-delay: 1000ms; }
+
+/* ---- dotted links (drawn along their length through a mask), and the particles on them ---- */
+.gd-links { position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 300ms ease; }
+.gd-link { fill: none; stroke: #e2b658; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 5 5; }
+.gd-link-draw { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 700ms var(--gd-e); }
+.gd-link-end { fill: var(--g); opacity: 0; transition: opacity 300ms ease; }
+.gd-canvas:is([data-s='2'], [data-s='3']) .gd-links { opacity: 1; }
+.gd-canvas[data-s='2'] .gd-link-draw { stroke-dashoffset: 0; transition-delay: calc(300ms + var(--i) * 110ms); }
+.gd-canvas[data-s='2'] .gd-link-end { opacity: 1; transition-delay: calc(900ms + var(--i) * 110ms); }
+.gd-canvas:is([data-s='3'], [data-s='4'], [data-s='5'], [data-s='6'], [data-s='7']) .gd-link-draw { stroke-dashoffset: 0; }
+.gd-canvas[data-s='3'] .gd-link-end { opacity: 1; }
+.gd-canvas[data-s='1'] .gd-link-draw { transition: none; }
+
+.gd-dot { position: absolute; z-index: 3; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--g); box-shadow: 0 0 0 3px rgba(245, 170, 0, 0.25); offset-rotate: 0deg; offset-distance: 0%; opacity: 0; }
+.gd-canvas[data-s='2'] .gd-dot { animation: gd-out 950ms linear calc(900ms + var(--i) * 130ms) 2 both; }
+.gd-canvas[data-s='3'] .gd-dot { animation: gd-back 900ms linear calc(150ms + var(--i) * 130ms) 2 both; }
+.gd-canvas[data-s='3'] .gd-dot.is-no { background: #b9b3a3; box-shadow: 0 0 0 3px rgba(120, 112, 92, 0.18); animation-iteration-count: 1; }
+@keyframes gd-out { 0% { offset-distance: 0%; opacity: 0; } 15%, 85% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes gd-back { 0% { offset-distance: 100%; opacity: 0; } 15%, 85% { opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+
+/* ---- stage 4: the ranked list ---- */
+.gd-panel { position: absolute; z-index: 2; left: var(--panel-x); top: var(--panel-y); display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: var(--panel-w); height: var(--panel-h); padding: 15px 20px; border-radius: 22px; border: 1px solid #f6e7c2; background: #fffdf9; box-shadow: 0 12px 28px rgba(149, 96, 0, 0.12); opacity: 0; transform: translateY(14px) scale(0.98); transition: transform 600ms var(--gd-e), opacity 400ms ease; }
+.gd-panel strong { font-size: calc(var(--fs) + 2px); font-weight: 700; white-space: nowrap; }
+.gd-panel span { font-size: calc(var(--fs) - 2px); color: var(--gd-soft); white-space: nowrap; }
+.gd-canvas[data-s='4'] .gd-panel { opacity: 1; transform: none; }
+.gd-note { position: absolute; z-index: 2; left: var(--nx); top: var(--ny); width: var(--nw); margin: 0; text-align: center; font-size: calc(var(--fs) - 1px); line-height: 1.35; color: var(--gd-soft); opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 500ms var(--gd-e); }
+.gd-canvas[data-s='4'] .gd-note { opacity: 1; transform: none; transition-delay: 750ms; }
+
+/* ---- the shop cards: the same elements from stage 2 to stage 5 ---- */
+.gd-card { --in: 26px; position: absolute; z-index: 3; left: 0; top: 0; width: var(--sw); height: var(--sh); border-radius: 18px; border: 1.5px solid #fbf0d4; background: #fffdf9; box-shadow: 0 6px 18px rgba(149, 96, 0, 0.09); opacity: 0; transform: translate(calc(var(--sx) + var(--in)), var(--sy));
+  transition: transform 650ms var(--gd-e) var(--d, 0ms), width 650ms var(--gd-e) var(--d, 0ms), height 650ms var(--gd-e) var(--d, 0ms), opacity 400ms ease var(--d, 0ms), border-color 400ms ease, background-color 400ms ease, box-shadow 400ms ease; }
+.gd-canvas[data-s='2'] .gd-card { --d: calc(350ms + var(--i) * 110ms); opacity: 1; transform: translate(var(--sx), var(--sy)); }
+.gd-canvas[data-s='3'] .gd-card { opacity: 1; transform: translate(var(--sx), var(--sy)); }
+/* eligible quotes move into the ranked rows, the other two step aside */
+.gd-canvas[data-s='4'] .gd-card:not(.is-no) { --d: calc(var(--r) * 110ms); width: var(--rw); height: var(--rh); opacity: 1; transform: translate(var(--rx), var(--ry)); }
+.gd-canvas:is([data-s='4'], [data-s='5']) .gd-card.is-pick { border-color: var(--g); border-width: 2px; background: #fffaf0; box-shadow: 0 8px 22px rgba(245, 170, 0, 0.28); }
+/* the chosen one moves up and grows; the others fade */
+.gd-canvas[data-s='5'] .gd-card.is-pick { width: var(--kw); height: var(--kh); opacity: 1; transform: translate(var(--kx), var(--ky)); }
+.gd-canvas:is([data-s='5'], [data-s='6']) .gd-card:not(.is-no):not(.is-pick) { width: var(--rw); height: var(--rh); transform: translate(var(--rx), calc(var(--ry) + 16px)); }
+.gd-canvas[data-s='6'] .gd-card.is-pick { width: var(--kw); height: var(--kh); transform: translate(var(--kx), calc(var(--ky) - 14px)); }
+
+.gd-shop, .gd-rank { position: absolute; inset: 0; display: flex; align-items: center; gap: 12px; padding: 0 14px; transition: opacity 300ms ease; }
+.gd-rank { padding: 0 18px 0 14px; opacity: 0; }
+.gd-canvas:is([data-s='4'], [data-s='5'], [data-s='6']) .gd-shop { opacity: 0; }
+.gd-canvas:is([data-s='4'], [data-s='5'], [data-s='6']) .gd-rank { opacity: 1; transition-delay: calc(250ms + var(--r) * 110ms); }
+
+.gd-ico { flex: none; display: grid; place-items: center; width: calc(var(--sh) * 0.62); height: calc(var(--sh) * 0.62); border-radius: 50%; background: linear-gradient(160deg, var(--g-hi), var(--g)); color: #fff; box-shadow: 0 3px 8px rgba(245, 170, 0, 0.35); transition: background 400ms ease, color 400ms ease, box-shadow 400ms ease; }
+.gd-canvas:not([data-s='1']):not([data-s='2']) .gd-card.is-no .gd-ico { background: #ece8dd; color: #6f6a5c; box-shadow: none; transition-delay: calc(150ms + var(--i) * 130ms); }
+.gd-shop > div { flex: 1; min-width: 0; }
+.gd-shop b { display: block; font-size: var(--fs); font-weight: 700; white-space: nowrap; }
+.gd-shop small { font-size: var(--fs); font-weight: 400; color: #5d5544; }
+.gd-status { position: relative; display: block; height: calc(var(--fs) * 1.35); font-size: var(--fs); }
+.gd-status span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity 320ms ease, transform 420ms var(--gd-e); }
+.gd-status .is-reading { color: #5d5544; }
+.gd-status .is-result { color: #5d584c; opacity: 0; transform: translateY(7px); }
+.gd-status .is-quote { color: var(--g-deep); font-weight: 700; }
+/* the answer replaces "Reading the brief…" in the same place, card by card */
+.gd-canvas:not([data-s='1']):not([data-s='2']) .gd-status .is-reading { opacity: 0; transform: translateY(-7px); transition-delay: calc(var(--i) * 130ms); }
+.gd-canvas:not([data-s='1']):not([data-s='2']) .gd-status .is-result { opacity: 1; transform: none; transition-delay: calc(160ms + var(--i) * 130ms); }
+/* three gold dots while a shop is reading the brief */
+.gd-busy { flex: none; display: flex; gap: 5px; align-self: flex-end; margin-bottom: calc(var(--sh) * 0.27); transition: opacity 300ms ease; }
+.gd-busy i { width: 5px; height: 5px; border-radius: 50%; background: var(--g); animation: gd-busy 1100ms ease-in-out calc(var(--i) * 90ms) infinite; }
+.gd-busy i:nth-child(2) { animation-delay: calc(var(--i) * 90ms + 180ms); }
+.gd-busy i:nth-child(3) { animation-delay: calc(var(--i) * 90ms + 360ms); }
+.gd-canvas:not([data-s='1']):not([data-s='2']) .gd-busy { opacity: 0; transition-delay: calc(var(--i) * 130ms); }
+@keyframes gd-busy { 0%, 70%, 100% { opacity: 0.35; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
+
+.gd-num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #f3eee2; font-size: 15px; font-weight: 700; }
+.gd-card.is-pick .gd-num { background: linear-gradient(160deg, var(--g-hi), var(--g)); color: #fff; }
+.gd-rank > div { flex: 1; min-width: 0; }
+.gd-rank b { display: block; font-size: calc(var(--fs) + 1px); font-weight: 700; white-space: nowrap; }
+.gd-rank > div > span { display: flex; align-items: center; gap: 4px; font-size: calc(var(--fs) - 1.5px); color: #5d584c; white-space: nowrap; }
+.gd-rank > div > span svg { color: var(--g); }
+.gd-rank strong { font-size: calc(var(--fs) + 7px); font-weight: 700; }
+.gd-card.is-pick .gd-rank strong { color: var(--g-deep); }
+.gd-picked { position: absolute; right: -10px; top: -12px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--g); color: #fff; box-shadow: 0 4px 10px rgba(245, 170, 0, 0.45); opacity: 0; transform: scale(0.3); transition: opacity 250ms ease, transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gd-canvas[data-s='5'] .gd-picked { opacity: 1; transform: none; transition-delay: 520ms; }
+
+/* ---- stage 5: details, the button, the pointer ---- */
+.gd-details { position: absolute; z-index: 3; left: var(--dx); top: var(--dy); display: grid; gap: var(--dgap); margin: 0; padding: 0; list-style: none; }
+.gd-details li { display: flex; align-items: center; gap: 12px; font-size: var(--dfs); font-weight: 500; white-space: nowrap; opacity: 0; transform: translateX(-14px); transition: opacity 400ms ease, transform 500ms var(--gd-e); }
+.gd-details svg { flex: none; color: var(--g); }
+.gd-canvas[data-s='5'] .gd-details li { opacity: 1; transform: none; transition-delay: calc(480ms + var(--i) * 110ms); }
+
+.gd-confirm { position: absolute; z-index: 3; left: var(--cx); top: var(--cy); display: flex; align-items: center; justify-content: center; gap: 10px; width: var(--cw); height: var(--ch); border-radius: 999px; background: linear-gradient(180deg, #ffbe2e, var(--g)); color: #101010; font-size: calc(var(--fs) + 2px); font-weight: 700; white-space: nowrap; box-shadow: 0 10px 22px rgba(245, 170, 0, 0.38); opacity: 0; transform: translateY(14px); transition: transform 500ms var(--gd-e), opacity 400ms ease, filter 160ms ease; }
+.gd-canvas[data-s='5'] .gd-confirm { opacity: 1; transform: none; transition-delay: 850ms; }
+.gd-canvas[data-s='5']:not([data-p='0']) .gd-confirm { transition-delay: 0ms; }
+.gd-canvas[data-s='5'][data-p='2'] .gd-confirm { transform: scale(0.95); filter: brightness(0.93); transition-duration: 160ms; }
+.gd-burst { position: absolute; inset: -6px; border-radius: 999px; border: 2px solid var(--g); opacity: 0; }
+.gd-canvas[data-s='5'][data-p='2'] .gd-burst { animation: gd-ring 620ms ease-out 80ms both; }
+@keyframes gd-ring { from { opacity: 0.9; transform: scale(0.97); } to { opacity: 0; transform: scale(1.14, 1.5); } }
+
+.gd-cursor { position: absolute; z-index: 6; left: 0; top: 0; opacity: 0; transform: translate(var(--mx0), var(--my0)); transform-origin: 4px 3px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3)); transition: transform 800ms var(--gd-e), opacity 250ms ease; }
+.gd-canvas[data-s='5'][data-p='1'] .gd-cursor { opacity: 1; transform: translate(var(--mx), var(--my)); }
+.gd-canvas[data-s='5'][data-p='2'] .gd-cursor { opacity: 1; transform: translate(var(--mx), var(--my)) scale(0.84); transition-duration: 160ms; }
+.gd-canvas[data-s='6'] .gd-cursor { transform: translate(var(--mx), var(--my)); }
+
+/* ---- stage 6: confirmation ---- */
+.gd-done { position: absolute; z-index: 4; left: var(--qx); top: var(--qy); display: grid; justify-items: center; gap: 6px; width: var(--qw); padding: 16px 22px; border-radius: 22px; border: 1px solid #f6e7c2; background: #fffdf9; box-shadow: 0 14px 34px rgba(149, 96, 0, 0.16); opacity: 0; transform: translateY(18px) scale(0.96); transition: transform 600ms var(--gd-e), opacity 400ms ease; }
+.gd-done-mark { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, var(--g-hi), var(--g)); color: #fff; box-shadow: 0 6px 14px rgba(245, 170, 0, 0.42); }
+.gd-done strong { font-size: calc(var(--fs) + 5px); font-weight: 700; }
+.gd-done ul { display: grid; gap: 7px; margin: 2px 0 0; padding: 0; list-style: none; }
+.gd-done li { display: flex; align-items: center; gap: 10px; font-size: var(--fs); font-weight: 500; white-space: nowrap; }
+.gd-done svg { flex: none; }
+.gd-done li svg { color: var(--g); }
+.gd-canvas[data-s='6'] .gd-done { opacity: 1; transform: none; transition-delay: 250ms; }
+.gd-canvas[data-s='6'] .gd-done-mark { animation: gd-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms backwards; }
+@keyframes gd-pop { from { opacity: 0; transform: scale(0.3); } }
+
+/* ---- stage 7: the gold wave that resets the loop ---- */
+.gd-sweep { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; background: linear-gradient(180deg, #ffc53d, var(--g)); transform: translateY(132%); }
+.gd-sweep::before, .gd-sweep::after { content: ''; position: absolute; left: 0; right: 0; height: 64px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 64' preserveAspectRatio='none'%3E%3Cpath d='M0 40Q115 -14 230 26T460 18V64H0Z' fill='%23ffc53d'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.gd-sweep::before { bottom: calc(100% - 1px); }
+.gd-sweep::after { top: calc(100% - 1px); transform: scale(-1, -1); filter: brightness(0.985); }
+.gd-sweep img { display: block; opacity: 0; transform: scale(0.6); transition: opacity 300ms ease, transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.gd-canvas[data-s='0'] .gd-sweep { transform: translateY(-132%); }
+.gd-canvas[data-s='7'] .gd-sweep { transform: none; transition: transform 520ms cubic-bezier(0.6, 0, 0.3, 1); }
+.gd-canvas[data-s='7'] .gd-sweep img { opacity: 1; transform: none; transition-delay: 260ms; }
+.gd-canvas[data-s='1'] .gd-sweep { transform: translateY(-132%); transition: transform 760ms cubic-bezier(0.6, 0, 0.3, 1); }
+.gd-canvas[data-s='1'] .gd-sweep img { opacity: 1; transform: none; }
+
+/* ---- real controls, below the panel: 44 px touch targets, visible focus ---- */
+.gd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: 100%; max-width: 720px; margin-top: 16px; padding: 0 6px; }
+.gd-dots { display: flex; }
+.gd-dots button { display: grid; place-items: center; width: 28px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.gd-dots button::before { content: ''; width: 10px; height: 10px; border-radius: 999px; background: #e3d6b0; transition: width 220ms ease, background-color 220ms ease; }
+.gd-dots button.is-on::before { width: 26px; background: var(--g); }
+.gd-dots button.is-on { width: 40px; }
+.gd .gd-dots button:focus-visible { outline: 2px solid #a76b00; outline-offset: 3px; }
+.gd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* phones: smaller step dots */
+.gd[data-layout='narrow'] .gd-bar { margin-top: 12px; padding: 0 2px; }
+.gd[data-layout='narrow'] .gd-dots button { width: 26px; }
+.gd[data-layout='narrow'] .gd-dots button.is-on { width: 34px; }
+.gd[data-layout='narrow'] .gd-dots button.is-on::before { width: 22px; }
+
+/* Reduced motion: every stage is shown complete and still, and stages change with a short
+   cross-fade. Nothing moves, beats or travels; the step dots work as usual. */
+@media (prefers-reduced-motion: reduce) {
+  .gd .gd-canvas *, .gd .gd-canvas *::before, .gd .gd-canvas *::after { animation: none !important; transition: opacity 200ms ease !important; }
+  .gd .gd-frame, .gd .gd-bar { transition: opacity 200ms ease; }
+  .gd .gd-dot, .gd .gd-sweep, .gd .gd-busy, .gd .gd-spin { display: none; }
+}

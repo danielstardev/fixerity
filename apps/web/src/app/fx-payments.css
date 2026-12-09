@@ -1,0 +1,81 @@
+/* Customer payments page: how paying works, saved cards, card entry and the demo's test cards.
+   Everything here is prefixed "fp-". Colours follow the customer dashboard (fx-customer.css). */
+
+.fp-card { display: grid; gap: 22px; margin: 0 0 16px; padding: 24px 26px 26px; border: 1px solid #e7d9c1; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(120, 84, 0, 0.05); color: #17130a; }
+.fp-card h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.fp-card h3 { margin: 0 0 12px; font-size: 17px; }
+.fp-lead { margin: 6px 0 0; max-width: 74ch; font-size: 15.5px; line-height: 1.45; color: #3d3626; }
+
+/* ---- three steps ---- */
+.fp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fp-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-content: start; padding: 14px 16px; border: 1px solid #f0e3cc; border-radius: 12px; background: #fffaf0; }
+.fp-steps i { grid-row: span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(125deg, #ffc126, #ffb000); font-style: normal; font-size: 15px; font-weight: 700; }
+.fp-steps strong { align-self: center; font-size: 16px; }
+.fp-steps span { grid-column: 2; font-size: 14.5px; line-height: 1.4; color: #3d3626; }
+.fp-steps li[data-done='true'] i { background: #e3f3df; color: #1f6b13; }
+
+/* ---- messages ---- */
+.fp-note { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 16px; border: 1px solid #f1c979; border-radius: 12px; background: #fff0d6; font-size: 15.5px; line-height: 1.4; }
+.fp-note > .fx-icon { flex: none; color: #9a5b00; }
+.fp-note > div, .fp-note > span { flex: 1 1 320px; min-width: 0; }
+.fp-note strong { display: block; }
+.fp-note[data-tone='done'] { border-color: #b9dfb1; background: #eef8eb; }
+.fp-note[data-tone='done'] > .fx-icon { color: #278319; }
+.fp-note[data-tone='plain'] { flex-wrap: nowrap; align-items: flex-start;border-color: #e7d9c1; background: #fffdf8; font-size: 14.5px; color: #3d3626; }
+
+/* ---- saved cards ---- */
+.fp-methods { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fp-methods li { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 16px; border: 1px solid #e7d9c1; border-radius: 12px; background: #fffdf8; }
+.fp-methods li[data-default='true'] { border-color: #f1c979; background: #fffaf0; }
+.fp-chip { flex: none; display: grid; place-items: center; width: 44px; height: 32px; border-radius: 7px; background: #17130a; color: #ffc126; }
+.fp-method-text { flex: 1 1 220px; min-width: 0; }
+.fp-method-text strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.fp-method-text small { display: block; font-size: 14px; color: #3d3626; }
+.fp-default { padding: 3px 11px; border: 1px solid #b9dfb1; border-radius: 999px; background: #eef8eb; color: #1f6b13; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.fp-method-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-small { min-height: 38px; padding: 6px 14px; border: 1px solid #e3d4bd; border-radius: 9px; background: #fff; color: #17130a; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.fp-small:hover:not(:disabled) { border-color: #ffb300; background: #fffaf0; }
+.fp-small:disabled { opacity: 0.55; cursor: not-allowed; }
+.fp-empty { margin: 0; padding: 16px; border: 1px dashed #dccaa8; border-radius: 12px; background: #fffdf8; font-size: 15.5px; color: #3d3626; }
+
+/* ---- add a card: the form beside the test cards ---- */
+.fp-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; align-items: start; padding-top: 22px; border-top: 1px solid #f0e3cc; }
+.fp-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; }
+.fp-form h3, .fp-form .fp-wide, .fp-form .fp-submit { grid-column: 1 / -1; }
+.fp-form h3 { margin: 0; }
+.fp-field { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.fp-field label { margin: 0; font-size: 14.5px; font-weight: 600; }
+.fp-field input[type='text'] { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid #dfd1bc; border-radius: 10px; background: #fff; font-size: 16px; font-variant-numeric: tabular-nums; }
+.fp-field input[type='text']::placeholder { color: #9a9282; }
+.fp-field input[aria-invalid='true'] { border-color: #b3261e; background: #fff8f7; }
+.fp-field .fp-error { margin: 0; font-size: 14px; line-height: 1.35; color: #8c1d18; }
+.fp-submit { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.fp-submit small { flex: 1 1 240px; font-size: 14px; line-height: 1.4; color: #3d3626; }
+
+.fp-tests { padding: 18px 18px 16px; border: 1px solid #f0e3cc; border-radius: 14px; background: #fffaf0; }
+.fp-tests h3 { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.fp-tests h3 .fx-icon { color: #9a5b00; }
+.fp-tests > p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.4; color: #3d3626; }
+.fp-test-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fp-test-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 14px; border: 1px solid #e7d9c1; border-radius: 11px; background: #fff; }
+.fp-test-list code { display: block; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 16.5px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.fp-test-list b { font-size: 14.5px; }
+.fp-test-list small { display: block; font-size: 14px; line-height: 1.35; color: #3d3626; }
+.fp-test-list .fp-first { margin-left: 8px; padding: 1px 9px; border-radius: 999px; background: #e3f3df; color: #1f6b13; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.fp-test-list li > div { min-width: 0; }
+.fp-tests > small { display: block; margin-top: 10px; font-size: 14px; color: #3d3626; }
+
+@media (max-width: 1180px) {
+  .fp-add { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .fp-card { padding: 18px 16px 20px; gap: 18px; }
+  .fp-steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .fp-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-form .fp-zip { grid-column: 1 / -1; }
+  .fp-test-list li { grid-template-columns: minmax(0, 1fr); }
+  .fp-test-list code { font-size: 15.5px; }
+  .fp-test-list .fp-small, .fp-submit .fc-gold { width: 100%; }
+}

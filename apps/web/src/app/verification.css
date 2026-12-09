@@ -1,0 +1,38 @@
+/* Verification steps: submitted documents and the upload area (page and dashboard dialog). */
+.vdoc-none { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #fffaf0; color: #5c5440; font-size: 14.5px; }
+.vdoc-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.vdoc-list li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #f3e4bd; border-radius: 12px; background: #fff; }
+.vdoc-name { flex: 1; min-width: 0; display: grid; }
+.vdoc-name strong { color: #17130a; }
+.vdoc-name small { font-size: 13px; color: #5c5440; }
+
+.vdoc-form { display: grid; gap: 14px; margin-top: 16px; padding: 16px; border-radius: 14px; background: #fffdf6; border: 1px solid #f3e4bd; }
+.vdoc-form h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: #17130a; }
+.vdoc-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vdoc-kind { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 8px 10px; border: 1.5px solid #ecd9a6; border-radius: 12px; background: #fff; color: #17130a; font-size: 14.5px; font-weight: 600; text-align: left; line-height: 1.2; transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.vdoc-kind:hover { border-color: #f5aa00; }
+.vdoc-kind.is-on { border-color: #f5aa00; background: #fff3d1; box-shadow: 0 0 0 3px rgba(245, 170, 0, 0.14); }
+.vdoc-trade label { margin: 0 0 4px; font-size: 14px; }
+.vdoc-trade select { width: 100%; max-width: 320px; }
+
+.vdoc-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.vdoc-drop { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; min-height: 104px; padding: 18px; border: 2px dashed #e5bd55; border-radius: 14px; background: #fff; font-weight: 400; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease; }
+.vdoc-drop:hover, .vdoc-drop.is-over, .vdoc-drop:focus-within { border-color: #f5aa00; background: #fff6de; }
+.vdoc-drop.is-over { transform: scale(1.01); }
+.vdoc-drop.has-file { border-style: solid; border-color: #6fc394; background: #f3fbf6; justify-content: flex-start; }
+.vdoc-drop-text { display: grid; gap: 2px; min-width: 0; }
+.vdoc-drop-text strong { color: #17130a; overflow-wrap: anywhere; }
+.vdoc-drop-text u { color: #f5aa00; text-underline-offset: 3px; }
+.vdoc-drop-text small { font-size: 13px; color: #5c5440; }
+.vdoc-error { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fdecec; color: #8f1616; font-size: 14px; font-weight: 600; }
+.vdoc-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.vdoc-actions button { min-height: 42px; padding: 8px 22px; border-radius: 12px; }
+
+@media (max-width: 560px) {
+  .vdoc-kinds { grid-template-columns: minmax(0, 1fr); }
+  .vdoc-kind { justify-content: flex-start; }
+  .vdoc-drop { flex-direction: column; text-align: center; }
+  .vdoc-drop.has-file { flex-direction: row; text-align: left; }
+  .vdoc-actions { flex-direction: column-reverse; }
+  .vdoc-actions button { width: 100%; }
+}

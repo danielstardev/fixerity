@@ -1,0 +1,144 @@
+/* "Why Choose Fixerity?" + "Real Projects, Real Results" (design/Fixerity_Why_Choose_Projects_FullBleed).
+   A full-width band with no frame or colour of its own. Text, benefit cards and the project carousel are in
+   normal flow on the page's shared content rail; type and spacing use clamp(), not a section-wide scale.
+   The kit's one background picture supplies two independent art layers, each shown as an undistorted crop:
+   the woman with her phone (top-left, with the gold roof line) and the gold waves along the foot of the band.
+   --wc-w is the photo's width, --wc-p the left edge of the content rail's box on very wide screens. */
+.wc-section {
+  --wc-ink: #151313; --wc-gold: #f28d00; --wc-card: #fffdfa;
+  --wc-w: min(47cqw, 900px);
+  --wc-p: max(0px, (100cqw - var(--lp-max) - 2 * var(--lp-gutter)) / 2);
+  container: wc / inline-size; position: relative; isolation: isolate; width: 100%; margin: 0; padding: 0 0 clamp(56px, 8vw, 132px);
+  color: var(--wc-ink); font-family: inherit;
+}
+.wc-section * { box-sizing: border-box; }
+.wc-section h2, .wc-section h3, .wc-section p { margin: 0; }
+.wc-section em { font-style: normal; color: var(--wc-gold); }
+.wc-section img { max-width: none; }
+
+/* ---- art layers (decoration only; never set the width of content) ---- */
+.wc-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* the photo: the picture's top-left 900 x 580, as a box of that shape, so it is cropped but never stretched */
+/* every edge of the photo is hazy: the left side dissolves over a wide band (owner request, 2026-12-07) */
+.wc-photo { position: absolute; left: var(--wc-p); top: 0; width: var(--wc-w); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.35) 7%, #000 22%, #000 72%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, rgba(0, 0, 0, 0.35) 7%, #000 22%, #000 72%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%, #000 90%, transparent 100%);
+  mask-composite: intersect; }
+.wc-photo-inner { position: relative; aspect-ratio: 900 / 580; overflow: hidden; }
+.wc-photo-inner > img:first-child { position: absolute; left: 0; top: 0; display: block; width: calc(100% * 1920 / 900); height: auto; }
+/* the gold tick stays on the same spot of the photo at every size */
+.wc-photo-check { position: absolute; left: 57.7%; top: 20.1%; width: 19.7%; height: auto; overflow: visible; }
+/* its animation, on a 3.6 s loop: bubble pulse, tick drawn, rays one by one, hold, soft fade, again.
+   The resting styles are the finished drawing, which is what reduced motion shows. */
+.wcc-bubble { transform-box: fill-box; transform-origin: 55% 45%; }
+.wcc-tick { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.wcc-ray { transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes wcc-bubble { 0% { transform: scale(0.9); } 9% { transform: scale(1.08); } 15% { transform: scale(0.98); } 20%, 100% { transform: scale(1); } }
+@keyframes wcc-tick { 0%, 13% { stroke-dashoffset: 1; opacity: 1; } 32%, 90% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes wcc-ray-1 { 0%, 34% { opacity: 0; transform: translate(-5px, 5px) scale(0.4); } 42% { opacity: 1; transform: none; } 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes wcc-ray-2 { 0%, 44% { opacity: 0; transform: translate(-6px, 2px) scale(0.4); } 52% { opacity: 1; transform: none; } 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes wcc-ray-3 { 0%, 54% { opacity: 0; transform: translate(-6px, 0) scale(0.4); } 62% { opacity: 1; transform: none; } 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .wcc-bubble { animation: wcc-bubble 3.6s cubic-bezier(0.34, 1.4, 0.64, 1) infinite; }
+  .wcc-tick { animation: wcc-tick 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+  .wcc-ray-1 { animation: wcc-ray-1 3.6s ease-out infinite; }
+  .wcc-ray-2 { animation: wcc-ray-2 3.6s ease-out infinite; }
+  .wcc-ray-3 { animation: wcc-ray-3 3.6s ease-out infinite; }
+}
+/* the waves: the picture's bottom strip at its own proportions, fading in at the top and out at the foot */
+.wc-waves { position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; aspect-ratio: 1920 / 190; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 42%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 42%, #000 78%, transparent 100%); }
+.wc-waves > img { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
+
+/* ---- why choose: heading + four benefits, beside the photo ---- */
+.wc-why { min-height: calc(var(--wc-w) * 580 / 900 * 0.84); margin-left: calc(var(--wc-w) - var(--lp-gutter) - 3cqw); padding-top: clamp(22px, 3.2vw, 52px); }
+.wc-why-heading h2 { display: block; font-weight: 800; line-height: 1.03; }
+.wc-kicker { display: flex; align-items: center; gap: 10px; font-size: clamp(14px, 1.2vw, 18px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; }
+.wc-kicker i, .wc-projects-heading h2 > i { flex: none; display: block; height: 2px; border-radius: 9px; background: linear-gradient(90deg, transparent, #f7a000); }
+.wc-kicker i { width: clamp(34px, 4vw, 57px); }
+.wc-kicker i:last-child, .wc-projects-heading h2 > i:last-child { transform: scaleX(-1); }
+.wc-brand { display: block; margin-top: 3px; font-size: clamp(40px, 3.9vw, 60px); font-weight: 800; font-style: italic; line-height: 1; letter-spacing: -0.05em; }
+.wc-brand em { font-style: italic; }
+.wc-why-heading p { margin-top: 8px; max-width: 560px; font-size: var(--lp-body); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.wc-desktop-br { display: none; }
+.wc-section .wc-benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 18px); list-style: none; margin: clamp(16px, 1.8vw, 26px) 0 0; padding: 0; }
+.wc-benefit { position: relative; min-width: 0; display: grid; grid-template-columns: clamp(58px, 5.6vw, 88px) minmax(0, 1fr); align-items: center; gap: clamp(10px, 1.1vw, 16px); min-height: clamp(84px, 7.4vw, 108px); padding: 10px clamp(14px, 1.6vw, 24px) 10px clamp(10px, 1vw, 16px); border: 2px solid #fffdf9; border-radius: 999px; background: linear-gradient(115deg, #fffdf9e8, #fff3dfd9 71%, #f9e2c1c7); box-shadow: 0 7px 16px #d9a45533, inset 0 1px 1px #ffffffda; }
+.wc-benefit > img { display: block; justify-self: center; width: 100%; height: clamp(52px, 5vw, 76px); object-fit: contain; }
+.wc-benefit h3 { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
+.wc-benefit p { margin-top: 3px; font-size: clamp(15px, 1.1vw, 16.5px); line-height: 1.22; }
+
+/* ---- real projects: heading, then the carousel on the rail ---- */
+.wc-projects { margin-top: clamp(4px, 1vw, 16px); }
+.wc-projects-heading { position: relative; text-align: center; }
+.wc-roof { display: block; width: clamp(96px, 9vw, 140px); height: auto; margin: 0 auto -1px; }
+.wc-projects-heading h2 { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.8vw, 26px); font-size: var(--lp-h2); font-weight: 800; line-height: 1.13; letter-spacing: -0.04em; text-wrap: balance; }
+.wc-projects-heading h2 > i { width: clamp(18px, 6vw, 104px); }
+.wc-projects-heading p { margin-top: 6px; font-size: var(--lp-body); line-height: 1.3; }
+/* arrows stand either side of the row, inside the rail; only the row itself scrolls sideways */
+.wc-gallery { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-areas: 'prev track next'; align-items: center; gap: clamp(8px, 1vw, 16px); margin-top: clamp(16px, 2vw, 28px); }
+.wc-track { grid-area: track; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * var(--lp-card-gap)) / 3); gap: var(--lp-card-gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; scroll-behavior: smooth; padding: 6px 0 18px; }
+.wc-track::-webkit-scrollbar { display: none; }
+.wc-card { position: relative; min-width: 0; display: flex; flex-direction: column; scroll-snap-align: start; overflow: hidden; border: 3px solid #fffefc; border-radius: var(--lp-radius); background: var(--wc-card); box-shadow: 0 7px 17px #c7984d36; }
+.wc-card-photo { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #ead5b6; }
+.wc-card-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 51%; }
+.wc-section .wc-project-label { position: absolute; left: clamp(8px, 1vw, 16px); top: clamp(8px, 0.8vw, 12px); display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 2 * clamp(8px, 1vw, 16px)); padding: 6px 13px; border: 1px solid #ffe5a2; border-radius: 30px; background: linear-gradient(115deg, #4c3213e8, #251e17dc); box-shadow: 0 2px 6px #2c1b1c66; font-size: clamp(14px, 1.15vw, 17px); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+.wc-project-label > img { flex: none; display: block; width: 22px; height: 22px; object-fit: contain; }
+.wc-card-footer { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; min-height: 46px; padding: 8px 12px; background: #fffdfa; font-size: clamp(14px, 1.05vw, 15.5px); line-height: 1.2; font-weight: 500; }
+.wc-duration, .wc-rating, .wc-stars { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wc-duration { gap: 7px; }
+.wc-duration > img { flex: none; width: 19px; height: 19px; }
+.wc-divider { flex: 0 0 1px; width: 1px; height: 15px; background: #e8c9a8; }
+.wc-stars { gap: 1px; }
+.wc-stars > img { display: block; width: 17px; height: 17px; }
+.wc-nav { position: relative; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #fff; border-radius: 50%; background: #fff9ef; box-shadow: 0 4px 9px #b8843330; color: #17130e; cursor: pointer; transition: background 0.18s, transform 0.18s; }
+.wc-prev { grid-area: prev; }
+.wc-next { grid-area: next; }
+.wc-nav > img { display: block; width: 18px; height: 18px; }
+.wc-prev > img { transform: rotate(180deg); }
+.wc-nav:focus-visible, .wc-track:focus-visible { outline: 2px solid #a96400; outline-offset: 4px; }
+@media (hover: hover) { .wc-nav:hover { background: #ffe9b6; transform: translateY(-2px); } .wc-card-photo > img { transition: transform 0.5s ease; } .wc-card:hover .wc-card-photo > img { transform: scale(1.035); } }
+.wc-sr { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+
+/* ---- structure by width ---- */
+@media (max-width: 1023px) {
+  /* two project cards in view */
+  .wc-track { grid-auto-columns: calc((100% - var(--lp-card-gap)) / 2); }
+}
+@media (max-width: 899px) {
+  /* the photo becomes a band of its own above the text, the full width of the page */
+  .wc-section { --wc-w: 100cqw; }
+  .wc-art { position: relative; inset: auto; }
+  .wc-photo { position: relative; left: auto; max-height: clamp(230px, 46vw, 400px);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 9%, #000 74%, transparent 100%); }
+  .wc-divider { display: none; }
+  .wc-why { min-height: 0; margin: clamp(-34px, -4vw, -16px) auto 0; padding-top: 0; max-width: 680px; }
+  .wc-why-heading { text-align: center; }
+  .wc-kicker { justify-content: center; }
+  .wc-why-heading p { margin-inline: auto; }
+  .wc-projects { margin-top: clamp(28px, 4vw, 40px); }
+}
+@media (max-width: 599px) {
+  .wc-section .wc-benefits { grid-template-columns: minmax(0, 1fr); max-width: 440px; margin-inline: auto; }
+  .wc-benefit { grid-template-columns: 66px minmax(0, 1fr); min-height: 84px; padding: 9px 18px 9px 12px; }
+  .wc-benefit > img { height: 58px; }
+  .wc-photo-inner { margin-top: -4%; }
+  .wc-projects-heading h2 > i { display: none; }
+  /* one card in view; the arrows sit under the row, so the photo keeps the full width (swipe works too) */
+  .wc-gallery { grid-template-columns: 1fr 1fr; grid-template-areas: 'track track' 'prev next'; gap: 4px 14px; }
+  .wc-track { grid-auto-columns: 100%; padding-bottom: 12px; }
+  .wc-prev { justify-self: end; }
+  .wc-next { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .wc-section * { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+
+/* ---- reveal, once, when 15% visible: 400 ms fade and an 8 px rise; the four benefits follow one another
+   by 65 ms. .wc-ready is set by the script, so nothing is hidden if it does not run. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .wc-ready [data-wc-reveal]:not(.wc-in) { opacity: 0; transform: translateY(8px); }
+  .wc-ready [data-wc-reveal].wc-in { transition: opacity 400ms ease-out, transform 400ms ease-out; }
+  .wc-ready [data-wc-reveal]:not(.wc-in) .wc-benefit { opacity: 0; transform: translateY(8px); }
+  .wc-ready [data-wc-reveal].wc-in .wc-benefit { transition: opacity 400ms ease-out calc(120ms + var(--wc-i, 0) * 65ms), transform 400ms ease-out calc(120ms + var(--wc-i, 0) * 65ms); }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="330" viewBox="0 0 300 330" fill="none">
+<defs><linearGradient id="f"><stop stop-color="#d8912d" stop-opacity=".58"/><stop offset="1" stop-color="#d8912d" stop-opacity="0"/></linearGradient></defs>
+<g stroke="url(#f)" stroke-width=".8">
+<path d="M0 100 151 15 300 101M0 114 151 26 300 113M0 126 151 39 300 126M14 113V286L151 326 290 285V115M35 100V268M58 89V281M151 15V326M0 285 152 326 300 272M0 267 152 315 300 255M0 129H300M14 197H240M14 245H245M63 130V240M82 130V240M120 55V127M169 45V127M192 49V127M0 146H242M0 155H242"/>
+<path stroke-dasharray="5 6" d="M0 37H300M0 82H300M0 197H300M0 298H300M25 0V330M54 0V330M93 0V330M151 0V330M206 0V330M260 0V330"/>
+</g></svg>

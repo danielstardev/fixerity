@@ -1,0 +1,171 @@
+/* "How Fixerity Works" + "Meet Your Fixerity AI" (design/Fixerity_How_It_Works_V2_Native_Assets).
+   Layout: a full-width band with no frame of its own; heading, the four step cards and the assistant are in
+   normal flow on the page's shared content rail. Type and spacing use clamp(), not a section-wide scale.
+   Only the illustrations inside a card (and the robot with its speech bubble) keep the kit's own scale:
+   there --u is 1/259 of that illustration's width, so each drawing scales as one piece with its card.
+   All text is live HTML; "Get Started" and "Book Now" inside the cards are drawings, not controls. */
+.fw-workflow { --fw-gold:#ee9600; --fw-yellow:#ffbd18; --fw-ink:#171311; --fw-ivory:#fff9ed; --fw-gap: clamp(18px, 2.3vw, 34px); position: relative; isolation: isolate; width: 100%; padding-top: var(--lp-section-space); color: var(--fw-ink); font-family: inherit; scroll-margin-top: 8px; }
+.fw-workflow * { box-sizing: border-box; }
+.fw-workflow h2, .fw-workflow h3, .fw-workflow h4, .fw-workflow p { margin: 0; }
+.fw-workflow em { font-style: normal; color: #e28b00; }
+.fw-workflow img { max-width: none; }
+.fw-workflow :is(ol, ul) { list-style: none; }
+.fw-surface { position: relative; }
+
+/* ---- heading ---- */
+.fw-heading { text-align: center; }
+.fw-heading h2 { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.8vw, 25px); font-size: var(--lp-h2); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; text-wrap: balance; }
+.fw-heading-line { flex: none; display: block; width: clamp(18px, 6vw, 88px); height: 2px; background: linear-gradient(90deg, transparent, #f6a900); }
+.fw-heading-line:last-child { transform: scaleX(-1); }
+.fw-heading p { margin-top: 6px; font-size: var(--lp-body); line-height: 1.35; font-weight: 500; }
+
+/* ---- the four step cards: equal columns; number + text row, then the illustration ----
+   Each card spans two shared grid rows (subgrid), so the text rows are equally tall across a row of cards
+   and every illustration starts at the same height, however the text wraps. */
+.fw-workflow .fw-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 30px) var(--fw-gap); margin: clamp(22px, 2.6vw, 36px) 0 0; padding: 0; }
+.fw-step { position: relative; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 2; column-gap: 12px; row-gap: 10px; padding-top: 2px; border: 1.2px solid #fff9e6; border-radius: 30px; background: linear-gradient(145deg, #fffdf6, #fbf2e2 64%, #f8ecd5); box-shadow: 0 7px 14px #d38f2340, inset 0 1px 0 #fff; isolation: isolate; }
+@supports not (grid-template-rows: subgrid) { .fw-step { grid-template-rows: auto 1fr; } }
+.fw-number { grid-column: 1; align-self: start; display: grid; place-items: center; width: 43px; height: 35px; margin-left: 18px; border: 1px solid #ffefd0; border-radius: 9px; background: linear-gradient(160deg, #ffbf0a 0%, #ffbb10 32%, #db8900 83%, #bc7900 100%); box-shadow: 0 3px 5px #c9820033; transform: skewX(-18deg); color: #fff; font-size: 23px; font-weight: 800; }
+.fw-number span { transform: skewX(18deg); }
+.fw-card-copy { grid-column: 2; min-width: 0; padding: 8px 14px 0 0; }
+.fw-card-copy h3 { font-size: clamp(17px, 1.35vw, 20px); font-weight: 800; line-height: 1.18; letter-spacing: -0.03em; }
+.fw-card-copy p { margin-top: 5px; font-size: 15px; line-height: 1.3; color: #28282a; }
+.fw-desktop-break { display: none; }
+/* the illustration: its own box, with the kit's 259 x 184 proportions and local scale */
+.fw-card-art { grid-column: 1 / -1; align-self: end; position: relative; container-type: inline-size; --u: calc(100cqw / 259); width: 100%; aspect-ratio: 259 / 184; border-radius: 0 0 28px 28px; overflow: hidden; isolation: isolate; }
+.fw-step-four .fw-card-art { --u: calc(100cqw / 249); width: auto; margin: 0 5px 7px 7px; aspect-ratio: 249 / 178; border-radius: 14px 13px 23px 23px; }
+/* arrow between two neighbouring cards (only while all four stand in one row) */
+.fw-connector { position: absolute; right: calc(var(--fw-gap) / -2 - 15px); top: 55%; z-index: 9; display: grid; place-items: center; width: 30px; height: 30px; }
+.fw-connector > img { width: 100%; height: 100%; z-index: 1; filter: drop-shadow(0 0 9px #ffe7a7); }
+.fw-connector > i { position: absolute; inset: 1px; border: 1px solid #ffbf13; border-radius: 50%; box-shadow: 0 0 8px #ffc529; opacity: 0; }
+
+/* ---- illustrations: the kit's rules, unchanged (--u is local to each illustration) ---- */
+.fw-laptop-photo,.fw-deck-photo {width:100%;height:100%;display:block;object-fit:cover}
+.fw-laptop-scene::after,.fw-completion-scene::after {content:"";position:absolute;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 calc(9 * var(--u)) calc(10 * var(--u)) -6px #fff8ebe0,inset 0 -3px 8px #fff9e58c}
+.fw-laptop-scene {background:#e8dcc7}
+.fw-screen {position:absolute;left:20.7%;top:15.6%;width:59.1%;height:55%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:calc(4 * var(--u));padding:calc(4 * var(--u)) calc(8 * var(--u));color:#15100b}
+.fw-screen-brand,.fw-match-label {display:flex;align-items:center;justify-content:center;gap:calc(4 * var(--u));font-weight:800}
+.fw-screen-brand {font-size:calc(11.5 * var(--u));line-height:1}
+.fw-screen-brand img{width:calc(14 * var(--u));height:calc(14 * var(--u))}
+.fw-screen-field {width:100%;min-height:calc(40 * var(--u));background:#fffdf9;border:1px solid #fff;border-radius:calc(6 * var(--u));padding:calc(6 * var(--u)) calc(8 * var(--u));font-size:calc(10.5 * var(--u));line-height:1.3;color:#29221a;box-shadow:0 1px 4px #9a774a10}
+.fw-mock-button {display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--u));color:#171008;background:linear-gradient(150deg,#ffcf3a,#ffb500 65%,#ed9900);border:calc(1.4 * var(--u)) solid #fff3c7;box-shadow:0 calc(3 * var(--u)) calc(9 * var(--u)) #d6910055;font-weight:800;line-height:1.1;white-space:nowrap}
+.fw-mock-button img {height:calc(12 * var(--u));width:calc(12 * var(--u))}
+.fw-get-started {border-radius:calc(8 * var(--u));padding:calc(5 * var(--u)) calc(10 * var(--u));font-size:calc(10.5 * var(--u));}
+.fw-caret {display:none;width:1.5px;height:1em;background:#de8b00;vertical-align:-.12em;margin-left:1px}
+.fw-matching-scene {background:radial-gradient(ellipse at 48% 45%,#ffe0a3 0%,#fff1d3cc 48%,#e6d8caa6 100%)}
+.fw-matching-scene::after {content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff6e522,transparent 38%,#fffefa65);z-index:-1}
+.fw-network {position:absolute;inset:calc(22 * var(--u)) calc(24 * var(--u)) calc(25 * var(--u));border:calc(1.5 * var(--u)) solid #fff7de;border-radius:calc(14 * var(--u));box-shadow:0 0 calc(11 * var(--u)) #ffd66b,inset 0 0 calc(10 * var(--u)) #fff4d8}
+.fw-network::before,.fw-network::after {content:"";position:absolute;height:50%;width:25%;top:24%;border:1px solid #ffe9a6;border-radius:calc(13 * var(--u));box-shadow:0 0 9px #fff6df}
+.fw-network::before {right:100%;border-left:0}.fw-network::after {left:100%;border-right:0}
+.fw-match-label {position:relative;overflow:hidden;z-index:2;width:max-content;margin:calc(1 * var(--u)) auto calc(4 * var(--u));padding:calc(4 * var(--u)) calc(10 * var(--u));height:calc(34 * var(--u));font-size:calc(12.6 * var(--u));border:calc(1.7 * var(--u)) solid #fff8e4;border-radius:calc(13 * var(--u));background:linear-gradient(130deg,#ffefb4,#ffe0a0);box-shadow:0 0 calc(11 * var(--u)) #fff8df}
+.fw-match-label>img {width:calc(24 * var(--u));height:calc(24 * var(--u))}
+.fw-match-list {position:relative;z-index:1;width:calc(172 * var(--u));margin:0 auto;padding:calc(2 * var(--u));display:grid;gap:calc(3 * var(--u));border:calc(1.6 * var(--u)) solid #fff8e3;border-radius:calc(15 * var(--u));background:#ffe5ad66;box-shadow:0 0 calc(8 * var(--u)) #fff3ca,0 calc(4 * var(--u)) calc(8 * var(--u)) #b78b3840}
+.fw-match-row,.fw-quote-row {display:flex;align-items:center;min-width:0;background:linear-gradient(130deg,#fffdf7,#f8f2e6);position:relative;border-radius:calc(10 * var(--u));border:1px solid #fff9e8;gap:calc(6 * var(--u));overflow:hidden}
+.fw-match-row {height:calc(39 * var(--u));padding:calc(3 * var(--u)) calc(6 * var(--u));box-shadow:0 calc(2 * var(--u)) calc(5 * var(--u)) #b8903d25}
+.fw-avatar {width:calc(31 * var(--u));height:calc(31 * var(--u));border-radius:50%;object-fit:cover;flex:none}
+.fw-match-row strong,.fw-quote-row strong {display:block;font-size:calc(9.7 * var(--u));font-weight:800;white-space:nowrap;letter-spacing:-.025em;line-height:1.22}
+.fw-match-row small,.fw-quote-row small {display:flex;align-items:center;gap:calc(2 * var(--u));font-size:calc(9 * var(--u));line-height:1.2;margin-top:calc(2 * var(--u));white-space:nowrap}
+.fw-match-row small img,.fw-quote-row small img {width:calc(9 * var(--u));height:calc(9 * var(--u))}
+.fw-match-check {width:calc(17 * var(--u));height:calc(17 * var(--u));margin-left:auto;flex:none}
+.fw-sheen {position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(109deg,transparent 27%,#fff9db88 46%,#fff 50%,#fff7d755 54%,transparent 73%);transform:translateX(var(--sweep,-110%));mix-blend-mode:screen}
+.fw-compare-scene {background:linear-gradient(140deg,#fff3d9dd,#e4d3bce0 70%,#faf1df)}
+.fw-compare-scene::before {content:"";position:absolute;inset:0;background:url("/fixerity-workflow/images/laptop-blank-soft.jpg") center 66%/cover;filter:blur(calc(3.3 * var(--u))) saturate(.65);opacity:.38;z-index:-1}
+.fw-compare-list {position:absolute;top:calc(14 * var(--u));left:calc(28 * var(--u));width:calc(194 * var(--u));display:grid;gap:calc(3 * var(--u));transform:rotate(-8deg) skewX(-6deg);transform-origin:center}
+.fw-quote-row {height:calc(36 * var(--u));padding:calc(3 * var(--u)) calc(8 * var(--u));gap:calc(6 * var(--u));box-shadow:0 calc(3 * var(--u)) calc(5 * var(--u)) #7d603833}
+.fw-quote-row .fw-avatar {width:calc(27 * var(--u));height:calc(27 * var(--u));transform:skewX(6deg)}
+.fw-quote-row>div,.fw-quote-row>b {transform:skewX(6deg)}
+.fw-quote-row>b {font-size:calc(12.4 * var(--u));white-space:nowrap;margin-left:auto;font-weight:800}
+.fw-quote-row strong {font-size:calc(9.1 * var(--u))}
+.fw-quote-row small {font-size:calc(8.6 * var(--u))}
+.fw-top-quote {height:calc(40 * var(--u));background:linear-gradient(125deg,#fff2c7,#ffe2a3);border:calc(1.6 * var(--u)) solid #fffaf0;box-shadow:0 0 calc(12 * var(--u)) #ffe29c}
+.fw-book {position:absolute;right:calc(38 * var(--u));bottom:calc(9 * var(--u));width:calc(111 * var(--u));height:calc(36 * var(--u));font-size:calc(13.4 * var(--u));border-radius:calc(10 * var(--u));transform:rotate(-4deg);z-index:2}
+.fw-book img {width:calc(14 * var(--u));height:calc(14 * var(--u))}
+.fw-mouse {position:absolute;right:calc(32 * var(--u));bottom:calc(-1 * var(--u));width:calc(25 * var(--u));height:calc(30 * var(--u));z-index:4;filter:drop-shadow(0 1px 1px #0003)}
+.fw-ripple {position:absolute;right:calc(33 * var(--u));bottom:calc(13 * var(--u));width:calc(29 * var(--u));height:calc(29 * var(--u));border:calc(1.6 * var(--u)) solid #fff7c6;box-shadow:0 0 calc(9 * var(--u)) #ffd130;border-radius:50%;opacity:0;z-index:3}
+.fw-deck-photo {object-position:48% 48%}
+.fw-completed {position:absolute;right:calc(7 * var(--u));top:calc(46 * var(--u));width:calc(123 * var(--u));padding:calc(8 * var(--u)) calc(9 * var(--u));background:#fffbf3f5;border:1px solid #fff9ef;border-radius:calc(10 * var(--u));box-shadow:0 calc(3 * var(--u)) calc(9 * var(--u)) #64461e35;z-index:2}
+.fw-completed h4 {display:flex;align-items:center;gap:calc(4 * var(--u));font-size:calc(11 * var(--u));font-weight:800;white-space:nowrap;line-height:1.2;margin-bottom:calc(7 * var(--u));letter-spacing:-.035em}
+.fw-completed h4 img {width:calc(18 * var(--u));height:calc(18 * var(--u));flex:none}
+.fw-completed ul {list-style:none;margin:0;padding:0;display:grid;gap:calc(6 * var(--u));}
+.fw-completed li {display:flex;align-items:center;gap:calc(5 * var(--u));font-size:calc(9.6 * var(--u));white-space:nowrap;line-height:1.2;letter-spacing:-.02em}
+.fw-completed li img {width:calc(13 * var(--u));height:calc(13 * var(--u));flex:none}
+.fw-robot-space {position:absolute;left:calc(22 * var(--u));top:calc(-4 * var(--u));width:calc(430 * var(--u));height:calc(332 * var(--u));transform-origin:40% 88%}
+.fw-robot {width:100%;height:100%;object-fit:contain;display:block;transform-origin:40% 90%}
+.fw-robot-shine {position:absolute;left:24%;top:16%;width:37%;height:28%;background:radial-gradient(ellipse,#ffe6a166,transparent 73%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+.fw-bubble {position:absolute;left:calc(307 * var(--u));top:calc(48 * var(--u));width:calc(263 * var(--u));min-height:calc(108 * var(--u));padding:calc(18 * var(--u)) calc(24 * var(--u));border-radius:calc(38 * var(--u));background:#fffdf9;border:1px solid #fbe6b7;box-shadow:0 calc(11 * var(--u)) calc(18 * var(--u)) #c68b2522;z-index:3}
+.fw-bubble::before {content:"";position:absolute;left:calc(-20 * var(--u));bottom:calc(23 * var(--u));width:calc(25 * var(--u));height:calc(23 * var(--u));background:#fffdf9;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.fw-bubble h3 {font-size:calc(20.5 * var(--u));line-height:1.18;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
+.fw-bubble p {font-size:calc(17.2 * var(--u));line-height:1.31;letter-spacing:-.023em;margin-top:calc(3 * var(--u));min-height:calc(45 * var(--u))}
+.fw-sr {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+/* a readable floor for the speech bubble's text when the robot scene is drawn small */
+.fw-bubble h3 { font-size: max(15px, calc(20.5 * var(--u))); white-space: normal; }
+.fw-bubble p { font-size: max(14px, calc(17.2 * var(--u))); }
+
+/* ---- the assistant: robot with its bubble | what it does ---- */
+.fw-assistant { position: relative; display: grid; grid-template-columns: minmax(0, 594px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 3vw, 48px); margin-top: clamp(28px, 3.4vw, 48px); padding-bottom: clamp(18px, 2.2vw, 40px); }
+/* The robot picture is a bust that ends in a straight cut. Its lower edge dissolves into the page, and the
+   waves at the foot of the band pass in front of it, so the cut is never seen (owner request, 2026-12-07). */
+.fw-workflow .fw-robot { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 74%, transparent 97%); mask-image: linear-gradient(to bottom, #000 0, #000 74%, transparent 97%); }
+/* the robot scene keeps the kit's 594 x 330 arrangement and scales as one piece */
+.fw-assistant-character { position: relative; container-type: inline-size; --u: calc(100cqw / 594); width: 100%; max-width: 594px; aspect-ratio: 594 / 330; justify-self: center; }
+.fw-assistant-copy { position: relative; z-index: 2; min-width: 0; max-width: 560px; padding-left: clamp(16px, 2vw, 26px); }
+.fw-assistant-copy::before { content: ""; position: absolute; left: 0; top: 0; bottom: -8px; width: 1px; background: linear-gradient(transparent, #f4b835 20%, #ffe2a2 82%, transparent); }
+.fw-assistant-copy h2 { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.14; font-weight: 800; letter-spacing: -0.04em; text-wrap: balance; }
+.fw-assistant-copy p { margin-top: 4px; font-size: var(--lp-body); line-height: 1.3; color: #323131; }
+.fw-workflow .fw-assistant-copy ul { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; }
+.fw-assistant-copy li { display: flex; align-items: flex-start; gap: 12px; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.3; }
+.fw-assistant-copy li img { flex: none; width: 22px; height: 22px; transform-origin: center; }
+/* decoration: the gold waves along the foot of the band (the dotted house was removed at the owner's request, 2026-12-07) */
+/* the waves dissolve at their lower edge, so the band has no hard line against the next section */
+.fw-waves { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; width: 100%; height: clamp(64px, 9vw, 150px); pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 60%, transparent 100%); }
+
+/* ---- structure by width ---- */
+@media (max-width: 1199px) {
+  /* two cards per row, at a width where the illustrations stay a sensible size */
+  .fw-workflow .fw-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; margin-inline: auto; }
+  .fw-connector { display: none; }
+}
+@media (max-width: 899px) {
+  .fw-assistant { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; padding-bottom: clamp(36px, 7vw, 64px); }
+  .fw-waves { z-index: -1; }
+  .fw-assistant-copy { width: 100%; padding-left: 0; }
+  .fw-assistant-copy::before { display: none; }
+}
+@media (max-width: 599px) {
+  .fw-workflow .fw-steps { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .fw-step { border-radius: 26px; }
+  .fw-card-art { border-radius: 0 0 24px 24px; }
+}
+@media (max-width: 519px) {
+  /* too narrow for robot and bubble side by side: the bubble sits above the robot, its tail pointing down */
+  .fw-assistant-character { aspect-ratio: auto; display: grid; justify-items: center; gap: 14px; }
+  .fw-bubble { order: -1; position: relative; left: auto; top: auto; width: 100%; max-width: 340px; min-height: 0; padding: 14px 18px; border-radius: 24px; }
+  .fw-bubble::before { left: 50%; bottom: -13px; width: 22px; height: 14px; margin-left: -11px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .fw-bubble h3 { font-size: 17px; }
+  .fw-bubble p { min-height: 2.62em; font-size: 15px; }
+  .fw-robot-space { position: relative; left: auto; top: auto; width: min(82%, 300px); height: auto; aspect-ratio: 430 / 332; }
+}
+@media (prefers-reduced-motion: reduce) { .fw-workflow * { scroll-behavior: auto !important; } }
+
+/* ---- entrance: each part is hidden until first seen (.fw-ready is set by the script, so nothing is hidden
+   without it), then fades in and rises; the four cards follow one another by 70 ms. The transition belongs
+   to the shown state only, so hiding a part when the script starts is instant, not a fade-out. ---- */
+.fw-ready :is(.fw-heading, .fw-step, .fw-assistant-character, .fw-assistant-copy, .fw-house).fw-shown { transition: opacity 420ms ease-out var(--fw-d, 0ms), transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--fw-d, 0ms); }
+.fw-ready :is(.fw-heading, .fw-step, .fw-assistant-character, .fw-assistant-copy):not(.fw-shown) { opacity: 0; transform: translateY(20px); }
+.fw-step:nth-child(2) { --fw-d: 70ms; }
+.fw-step:nth-child(3) { --fw-d: 140ms; }
+.fw-step:nth-child(4) { --fw-d: 210ms; }
+.fw-assistant-copy { --fw-d: 120ms; }
+@media (max-width: 1199px) {
+  .fw-step:nth-child(3) { --fw-d: 0ms; }
+  .fw-step:nth-child(4) { --fw-d: 70ms; }
+}
+@media (max-width: 599px) {
+  .fw-step, .fw-assistant-copy, .fw-house { --fw-d: 0ms; }
+  .fw-ready :is(.fw-heading, .fw-step, .fw-assistant-character, .fw-assistant-copy):not(.fw-shown) { transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fw-ready :is(.fw-heading, .fw-step, .fw-assistant-character, .fw-assistant-copy, .fw-house) { opacity: 1 !important; transform: none !important; transition: none; }
+}

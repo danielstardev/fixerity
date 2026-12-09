@@ -1,0 +1,391 @@
+/* Signed-in frame (navy sidebar + top bar) for customers and tradespeople, and the dashboard
+   widgets. Design: design/Fixerity_Customer_Dashboard_Updated_Assets and
+   design/Fixerity_Tradesperson_Dashboard_Updated_Assets. Palette from the kit. */
+.dash { --navy: #17130a; --pink: #f5aa00; --pale: #fff6de; display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(90deg, #17130a 236px, #fff8e8 236px); }
+
+/* ---- sidebar ---- */
+/* the navy column is painted by .dash so it always runs the full height of the page; the menu itself sticks */
+.dash-side { position: sticky; top: 0; align-self: start; max-height: 100vh; display: flex; flex-direction: column; gap: 4px; padding: 18px 12px 14px; color: #fff; overflow-y: auto; }
+.dash-brand { display: flex; align-items: center; padding: 0 8px; text-decoration: none; }
+.dash-brand .brand-name { color: #fff; }
+.dash-role { align-self: flex-start; margin: 10px 0 14px 8px; padding: 3px 16px; border-radius: 999px; background: var(--pink); color: #000; font-size: 13.5px; font-weight: 600; }
+.dash-nav { display: grid; gap: 3px; }
+.dash-nav a { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: #f1ecdf; font-size: 15.5px; font-weight: 500; text-decoration: none; transition: background-color 180ms ease, color 180ms ease; }
+.dash-nav a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.dash-nav a.active { color: #000; background: linear-gradient(90deg, #ffbe2e, #f5aa00); box-shadow: 0 6px 16px rgba(245, 170, 0, 0.35); }
+.dash-nav a:focus-visible, .dash-side button:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.55); outline-offset: 2px; }
+.dash-side-foot { margin-top: 26px; padding: 12px 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 14px; }
+.dash-side-foot span { display: block; color: #cfc7b3; margin-bottom: 8px; overflow-wrap: anywhere; }
+.dash-side-foot button { width: 100%; background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+.dash-side-foot button:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* ---- top bar ---- */
+.dash-main { min-width: 0; }
+/* Top bar and hero share this wrapper. Nothing here (or above it) clips or transforms, so the
+   tradesperson portrait, a sibling of both, can overlap the top bar. */
+.dash-head { position: relative; isolation: isolate; overflow: visible; }
+.dash-top { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 18px; min-height: 54px; padding: 8px 22px; background: #fff; }
+/* controls sit above the portrait layer (z-index 3); the bar itself makes no stacking context */
+.dash-top > * { position: relative; z-index: 4; }
+.dash-bell { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; text-decoration: none; }
+.dash-bell:hover { background: var(--pale); }
+.dash-bell b { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--pink); color: #000; font-size: 11px; line-height: 18px; text-align: center; }
+.dash-user { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.dash-avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(160deg, #ffbe2e, #f5aa00); color: #000; font-weight: 700; }
+.dash-content { max-width: 1280px; margin: 0 auto; padding: 22px 22px 44px; }
+.dash-content.is-wide { max-width: 1440px; }
+.dash-content > h1 { font-size: 26px; }
+
+/* ---- welcome banner ---- */
+/* The hero keeps the artwork's own proportions (2022 x 318), so the separate portrait, sized and
+   placed in the same proportions, lines up with the background at every width. */
+.dash-banner { position: relative; overflow: visible; aspect-ratio: 2022 / 318; background: #fff; }
+.dash-banner-bg { position: absolute; inset: 0; overflow: hidden; }
+.dash-banner-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; animation: dash-bg-in 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.dash-banner-bg img.dash-portrait-in { display: none; }
+@keyframes dash-bg-in { from { opacity: 0.4; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+/* x = 1187 / 2022 and width = 329 / 2022 of the banner artwork; the picture is 36 px taller than the
+   hero, which is the part that rises over the top bar */
+.dash-portrait { position: absolute; bottom: 0; left: 58.704%; width: 16.271%; height: auto; z-index: 3; pointer-events: none; object-fit: contain; }
+.dash-banner-copy { position: absolute; left: clamp(18px, 2.4vw, 34px); top: 50%; transform: translateY(-62%); max-width: min(40%, 520px); }
+.dash-banner.is-shop .dash-banner-copy { transform: translateY(-58%); }
+.dash-banner h1 { margin: 0; font-size: clamp(24px, 2.5vw, 36px); font-weight: 700; letter-spacing: -0.01em; color: var(--navy); }
+.dash-banner p { margin: 6px 0 0; font-size: clamp(14.5px, 1.25vw, 18px); line-height: 1.35; color: #2a2618; }
+.dash-board { position: relative; max-width: 1440px; margin: -34px auto 0; padding: 0 22px 44px; display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.dash-col { display: grid; gap: 16px; min-width: 0; }
+
+/* ---- cards ---- */
+.dpanel { padding: 16px 18px; border-radius: 16px; background: #fff; border: 1px solid #f3e4bd; box-shadow: 0 6px 20px rgba(120, 84, 0, 0.07); }
+.dpanel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.dpanel-head h2 { flex: 1; margin: 0; font-size: 18.5px; font-weight: 700; color: var(--navy); }
+.dpanel-head a { font-size: 14px; font-weight: 600; color: var(--accent-text, #925d00); text-decoration: none; white-space: nowrap; }
+.dpanel-head a:hover { text-decoration: underline; }
+.dpanel .muted { margin: 4px 0; }
+
+/* agent hero */
+/* panel artwork as the background; the robot is a separate picture of about 30% of the card */
+.dagent { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 8px 18px; align-items: center; padding: 14px 20px 14px 8px; border-radius: 18px; border: 2px solid #f7d98a; background: #fff3d6 url('/dash/gold/agent-panel-customer.webp') center / cover no-repeat; box-shadow: 0 10px 28px rgba(120, 84, 0, 0.12); overflow: hidden; }
+.dagent.is-shop { background-image: url('/dash/gold/agent-panel-tradesperson.webp'); }
+.dagent-bot { align-self: stretch; display: grid; place-items: center; min-height: 0; }
+/* only the robot moves */
+.dagent-bot img { display: block; width: 100%; height: auto; max-height: 250px; object-fit: contain; animation: dash-float 5s ease-in-out infinite; }
+@keyframes dash-float { 0%, 100% { transform: translateY(3px); } 50% { transform: translateY(-5px); } }
+.dagent h2 { margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 700; color: var(--navy); }
+.dagent-status { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 2px 12px 2px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: #116b33; background: #e6f7ee; }
+.dagent-status::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #22a94f; }
+.dagent-status[data-tone='wait'] { color: #7a5600; background: #fff6dd; }
+.dagent-status[data-tone='wait']::before { background: #e0a100; }
+.dagent-status[data-tone='off'] { color: #7b1f3a; background: #fdecec; }
+.dagent-status[data-tone='off']::before { background: var(--pink); }
+.dagent p { margin: 8px 0 0; font-size: 15.5px; color: #2a2618; }
+.dagent-say { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 5px 6px 5px 14px; border: 1.5px solid #ecd9a6; border-radius: 999px; background: #fff; transition: border-color 180ms ease, box-shadow 180ms ease; }
+.dagent-say:focus-within { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(245, 170, 0, 0.14); }
+.dagent-say input, .dagent-say input:focus { flex: 1; min-width: 0; width: auto; padding: 8px 0; border: 0; outline: 0; background: transparent; }
+.dagent-say button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.dagent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dbtn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 18px; border-radius: 10px; border: 1.5px solid #ead9ac; background: #fff; color: var(--navy); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease; }
+.dbtn:hover { background: var(--pale); }
+.dbtn.is-primary { color: #000; border-color: transparent; background: linear-gradient(180deg, #ffbe2e, #f5aa00); box-shadow: 0 6px 14px rgba(245, 170, 0, 0.25); }
+.dbtn.is-primary:hover { background: linear-gradient(180deg, #ffb515, #e39b00); }
+.dbtn.is-small { padding: 5px 14px; font-size: 14px; }
+.dbtn:active { transform: scale(0.98); }
+
+/* stat tiles */
+.dstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dstat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #f3e4bd; box-shadow: 0 6px 20px rgba(120, 84, 0, 0.07); }
+.dstat b { font-size: 24px; line-height: 1.1; color: var(--navy); }
+.dstat span { font-size: 13.5px; color: #4a4334; }
+
+/* lists */
+.dlist { list-style: none; margin: 0; padding: 0; display: grid; }
+.dlist > li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-top: 1px solid #f5ebd0; }
+.dlist > li:first-child { border-top: 0; }
+.dlist-body { flex: 1; min-width: 0; }
+.dlist-body strong, .dlist-body a { display: block; font-weight: 600; color: var(--navy); text-decoration: none; overflow-wrap: anywhere; }
+.dlist-body a:hover { color: var(--accent-text, #925d00); }
+.dlist-body small { display: block; font-size: 13.5px; color: #5c5440; }
+.dlist-side { flex: none; display: grid; justify-items: end; gap: 4px; text-align: right; font-size: 13px; color: #5c5440; }
+.dlist-side b { font-size: 17px; color: var(--navy); }
+.dchip { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: #e6f7ee; color: #116b33; }
+.dchip.is-pink { background: #fff0c9; color: #7a5600; }
+.dchip.is-amber { background: #fff6dd; color: #7a5600; }
+.dunread { font-weight: 700 !important; }
+.dlink { padding: 0; border: 0; background: none; color: var(--accent-text, #925d00); font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* current search */
+.dsearch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+.dfacts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+.dfacts li { display: flex; align-items: center; gap: 9px; }
+.dfacts .icon3d { flex: none; }
+.dsteps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin: 6px 0 12px; padding: 0; }
+.dsteps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12.5px; line-height: 1.2; color: #5c5440; }
+.dsteps li::before { content: ''; position: absolute; top: 11px; left: -50%; width: 100%; height: 2px; background: #eadfc2; }
+.dsteps li:first-child::before { display: none; }
+.dsteps li.is-done::before, .dsteps li.is-now::before { background: var(--pink); }
+.dsteps i { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #d9cfb6; background: #fff; color: #fff; }
+.dsteps li.is-done i { border-color: var(--pink); background: var(--pink); }
+.dsteps li.is-now i { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(245, 170, 0, 0.15); }
+.dcounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dcounts div { padding: 7px 10px; border-radius: 10px; background: var(--pale); font-size: 12.5px; color: #5c5440; }
+.dcounts b { display: block; font-size: 17px; color: var(--navy); }
+.dcall { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid #f3e4bd; background: #fffdf6; }
+.dcall > div { flex: 1; min-width: 200px; }
+.dcall strong { display: block; color: var(--navy); }
+.dcall small { color: #5c5440; font-size: 13.5px; }
+
+/* matched pros / opportunities */
+.dcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.dcard { display: grid; gap: 5px; padding: 12px 14px; border-radius: 12px; border: 1px solid #f3e4bd; background: #fff; }
+.dcard strong { color: var(--navy); }
+.dcard .dprice { font-size: 20px; font-weight: 700; color: var(--navy); }
+.dcard small { font-size: 13.5px; color: #5c5440; }
+.dcard .dbtn { justify-self: start; margin-top: 4px; }
+.drules { display: grid; grid-template-columns: minmax(96px, 0.8fr) minmax(0, 1.4fr) auto; gap: 7px 12px; margin: 0; font-size: 14.5px; align-items: center; }
+.drules dt { color: #5c5440; }
+.drules dd { margin: 0; font-weight: 600; color: var(--navy); }
+.drules svg { color: #22a94f; }
+
+/* ---- tradesperson: the training conversation inside the agent card; three panels in a row below ---- */
+.dash-row3 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dagent.has-talk { grid-template-columns: 24% minmax(0, 1fr); align-items: center; padding: 12px 16px 14px 8px; background-position: center top; }
+.dagent.has-talk .dagent-bot img { max-height: 190px; }
+.dagent-talk { grid-column: 1 / -1; display: grid; gap: 10px; min-width: 0; padding-left: 8px; }
+.dagent-talk-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 26px; align-items: center; }
+.dagent-talk-head h3 { margin: 0; font-size: 20px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+.dagent .dagent-talk-head p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #2a2618; }
+.chat.is-embedded { display: block; }
+.chat.is-embedded .chat-main { min-height: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.chat.is-embedded .chat-log { flex: none; height: 196px; min-height: 0; max-height: none; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #f3e4bd; background: rgba(255, 255, 255, 0.88); font-size: 14.5px; }
+.chat.is-embedded .chat-row { align-items: center; }
+.chat.is-embedded .chat-bubble { padding: 8px 14px; line-height: 1.4; }
+.chat.is-embedded .chat-row-agent .chat-bubble { background: #fff3d1; border-color: #f3dfae; }
+.chat.is-embedded .chat-avatar { overflow: hidden; background: #fff; }
+.chat.is-embedded .chat-avatar img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center 8%; }
+.chat.is-embedded .chat-avatar.is-user { border: 0; color: #000; background: linear-gradient(160deg, #ffbe2e, #f5aa00); }
+.chat.is-embedded .chat-main .error { margin: 8px 0 0; }
+.chat.is-embedded .chat-suggestions { padding: 10px 0 0; }
+.chat.is-embedded .chat-compose { align-items: center; gap: 10px; margin-top: 10px; padding: 0; border: 0; background: transparent; }
+.chat.is-embedded .chat-compose textarea { min-height: 46px; height: 46px; resize: none; background: #fff; border-color: #ecd9a6; font-size: 14.5px; }
+/* the example stays on one line and is cut with an ellipsis instead of wrapping out of the box */
+.chat.is-embedded .chat-compose textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat.is-embedded .chat-mic { border: 1.5px solid var(--pink); }
+.dknow { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f5ebd0; }
+.dknow h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 6px; font-size: 15.5px; font-weight: 700; color: var(--navy); }
+.dknow h3 span { font-size: 12.5px; font-weight: 600; color: #7a5600; background: #fff0c9; padding: 1px 10px; border-radius: 999px; white-space: nowrap; }
+.dknow ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 260px; overflow-y: auto; }
+.dknow li { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid #f5ebd0; font-size: 14.5px; font-weight: 600; color: var(--navy); }
+.dknow li:first-child { border-top: 0; }
+.dknow li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dknow li small { display: block; font-size: 12.5px; font-weight: 500; color: #5c5440; }
+.dknow-x { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #7a6a45; cursor: pointer; }
+.dknow-x:hover { background: var(--pale); color: var(--accent-text, #925d00); }
+.dknow li.is-new { animation: dash-new 1200ms var(--ease); }
+.dknow.is-open ul { max-height: none; }
+
+/* ---- shortcut buttons: status mark on the top-right corner ---- */
+.dagent-actions .dbtn { position: relative; cursor: pointer; }
+.dagent-actions { padding-top: 6px; gap: 14px; }
+.dbtn-badge { position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; border: 2px solid #fff; font-size: 11.5px; font-weight: 700; line-height: 1; color: #fff; background: #22a94f; box-shadow: 0 2px 6px rgba(23, 19, 10, 0.18); animation: dash-pop 300ms var(--ease) backwards; }
+.dbtn-badge[data-tone='wait'] { background: #e0a100; }
+.dbtn-badge[data-tone='todo'] { background: var(--pink); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* ---- dialogs over the dashboard ---- */
+.ddialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 18px; background: #fff; color: var(--navy, #17130a); box-shadow: 0 24px 70px rgba(23, 19, 10, 0.35); overflow: hidden; }
+.ddialog.is-wide { width: min(1080px, calc(100vw - 24px)); }
+.ddialog[open] { display: flex; flex-direction: column; animation: ddialog-in 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ddialog::backdrop { background: rgba(23, 19, 10, 0.55); animation: dash-fade 200ms ease; }
+@keyframes ddialog-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ddialog-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px 20px; border-bottom: 1px solid #f3e4bd; background: #fffaf0; }
+.ddialog-head h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 700; color: #17130a; }
+.ddialog-x { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #5c5440; font-size: 24px; font-weight: 400; line-height: 1; cursor: pointer; }
+.ddialog-x:hover { background: #fff0c9; color: #f5aa00; }
+.ddialog-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
+.ddialog-lead { margin: 0 0 12px; font-size: 14.5px; color: #5c5440; }
+.ddialog .drules { font-size: 15px; gap: 9px 14px; }
+.ddialog .chat-main { min-height: 0; }
+.ddialog .chat-log { min-height: 200px; max-height: calc(100vh - 380px); }
+.ddialog .chat-panel { position: static; max-height: calc(100vh - 230px); overflow-y: auto; }
+html:has(dialog.ddialog[open]) { overflow: hidden; }
+@media (max-width: 560px) {
+  .ddialog-body { padding: 12px; }
+  .ddialog .chat-log { max-height: 46vh; }
+}
+
+/* the training dialog: the dashboard's own conversation, with the robot above it */
+.ddialog[data-testid='dialog-train'] { width: min(860px, calc(100vw - 24px)); }
+.ddialog[data-testid='dialog-train'] .ddialog-body { background: linear-gradient(180deg, #fff6de, #fff0c9); }
+.dtrain-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 12px; }
+.dtrain-head img { width: 100%; height: auto; max-height: 132px; object-fit: contain; animation: dash-float 4s ease-in-out infinite; }
+.dtrain-head h3 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #17130a; }
+.dtrain-head p { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: #2a2618; }
+.ddialog .chat.is-embedded .chat-log { height: clamp(180px, calc(100vh - 430px), 380px); }
+
+/* ---- small screens: menu button and drawer (hidden on wide screens) ---- */
+.dash-burger, .dash-top-brand, .dash-side-x, .dash-scrim { display: none; }
+
+.drules-foot { display: grid; justify-items: start; gap: 10px; margin-top: 16px; }
+.drules-foot p { margin: 0; }
+.drules-sheet { font-size: 14.5px; font-weight: 700; color: var(--accent-text, #925d00); }
+
+@media (max-width: 1180px) {
+  .dash-row3 { grid-template-columns: minmax(0, 1fr); }
+  .dash-board { grid-template-columns: minmax(0, 1fr); }
+  .dsearch-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .dash { grid-template-columns: minmax(0, 1fr); background: #fff8e8; }
+  /* the sidebar becomes a drawer that slides in over the page */
+  .dash-side, .dash.is-dashboard .dash-side { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(280px, 84vw); max-height: none; padding: 18px 12px 18px; background: var(--navy); box-shadow: 12px 0 40px rgba(23, 19, 10, 0.35); transform: translateX(-105%); visibility: hidden; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 260ms; animation: none; }
+  .dash.is-menu-open .dash-side { transform: none; visibility: visible; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  .dash-side-foot { margin-top: auto; }
+  .dash-side-x { display: grid; place-items: center; position: absolute; top: 12px; right: 10px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 26px; font-weight: 400; line-height: 1; }
+  .dash-side-x:hover { background: rgba(255, 255, 255, 0.12); }
+  .dash-scrim { display: block; position: fixed; z-index: 55; inset: 0; background: rgba(23, 19, 10, 0.55); opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+  .dash.is-menu-open .dash-scrim { opacity: 1; pointer-events: auto; }
+  html:has(.dash.is-menu-open) { overflow: hidden; }
+  .dash-top { justify-content: flex-start; gap: 10px; padding: 8px 12px; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(23, 19, 10, 0.08); }
+  .dash-burger { display: grid; align-content: center; justify-items: center; gap: 5px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px; background: var(--pale); }
+  .dash-burger i { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: var(--navy); }
+  .dash-top-brand { display: flex; align-items: center; margin-right: auto; text-decoration: none; }
+  .dash-top-brand .brand-name { font-size: 21px; }
+  .dash-user { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* small screens: fixed-height header with the complete picture; the portrait stays inside it */
+  .dash-banner { aspect-ratio: auto; height: clamp(130px, 26vw, 210px); }
+  .dash-banner-bg img { object-position: 72% bottom; }
+  /* the portrait is drawn inside the banner, complete, instead of rising over the top bar */
+  .dash-banner-bg img.dash-portrait-in { display: block; position: absolute; left: 47%; bottom: 0; width: auto; height: 94%; object-fit: contain; object-position: center bottom; animation: dash-fade 650ms var(--ease) 50ms backwards; }
+  .dash-portrait { display: none; }
+  .dash-banner-copy { max-width: 44%; }
+  .dash-board { margin-top: -18px; padding: 0 12px 34px; }
+  .dash-content { padding: 16px 12px 34px; }
+  .dagent { grid-template-columns: 26% minmax(0, 1fr); padding: 14px; }
+}
+@media (max-width: 560px) {
+  .dash-banner { height: auto; }
+  .dash-banner-bg { position: relative; height: 120px; }
+  .dash-banner-copy { position: static; transform: none !important; max-width: none; padding: 12px 14px 4px; }
+  .dash-board { margin-top: 10px; }
+  .dstats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .dstat { padding: 10px; }
+  .dagent, .dagent.has-talk { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .dagent-bot { display: none; }
+  .dagent-talk { padding-left: 0; }
+  .dagent-talk-head { grid-template-columns: minmax(0, 1fr); }
+  .chat.is-embedded .chat-compose { flex-wrap: wrap; }
+  .chat.is-embedded .chat-compose textarea { flex-basis: 100%; }
+  .dsteps { font-size: 11.5px; }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Motion. Entrances play once when a dashboard opens (keyframes with `backwards` fill, so every
+ * element ends on its normal styles and nothing is replayed by data refreshes); states are driven
+ * by real data through classes and data attributes set in dashboard.tsx. Nothing here changes
+ * how either dashboard looks at rest.
+ * ---------------------------------------------------------------------------------------- */
+.dash { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes dash-in-left { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+@keyframes dash-in-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes dash-in-up { from { opacity: 0; transform: translateY(var(--rise, 12px)); } to { opacity: 1; transform: none; } }
+@keyframes dash-art-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dash-bot-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes dash-pop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: none; } }
+@keyframes dash-check { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes dash-idle { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }
+@keyframes dash-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.02); } }
+@keyframes dash-glow { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+@keyframes dash-found { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
+@keyframes dash-pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 170, 0, 0.4); } 70%, 100% { box-shadow: 0 0 0 8px rgba(245, 170, 0, 0); } }
+@keyframes dash-ring { 0%, 100% { transform: none; } 20% { transform: rotate(-10deg); } 45% { transform: rotate(9deg); } 70% { transform: rotate(-5deg); } }
+@keyframes dash-new { 0% { opacity: 0; transform: translateY(8px); background-color: #fff0c9; } 40% { opacity: 1; transform: none; background-color: #fff0c9; } 100% { background-color: transparent; } }
+@keyframes dash-flash { 0%, 35% { background-color: #fff0c9; } 100% { background-color: transparent; } }
+
+/* ---- 2. entrance, both roles (times are ms after the dashboard opens; done by about 1.2 s) ---- */
+.dash.is-dashboard .dash-side { animation: dash-in-left 400ms var(--ease) backwards; }
+.dash.is-dashboard .dash-brand { animation: dash-fade 500ms ease backwards; }
+.dash.is-dashboard .dash-top { animation: dash-in-down 400ms var(--ease) backwards; }
+/* the artwork fades and settles inside its own clipped layer; on the tradesperson header the portrait
+   layer fades with it, so person and background always arrive together */
+.dash.is-dashboard .dash-banner-bg img { animation: dash-art-in 650ms var(--ease) 50ms backwards; }
+.dash.is-dashboard .dash-portrait { animation: dash-fade 650ms var(--ease) 50ms backwards; }
+.dash.is-dashboard .dash-banner-copy h1 { animation: dash-in-up 500ms var(--ease) 150ms backwards; }
+.dash.is-dashboard .dash-banner-copy p { animation: dash-in-up 500ms var(--ease) 230ms backwards; }
+.dash.is-dashboard .dagent { --rise: 16px; animation: dash-in-up 600ms var(--ease) 200ms backwards; }
+.dash.is-dashboard .dagent-bot { animation: dash-bot-in 700ms var(--ease) 250ms backwards; }
+.dash.is-dashboard .dstat { animation: dash-in-up 500ms var(--ease) 300ms backwards; }
+.dash.is-dashboard .dstat:nth-child(2) { animation-delay: 380ms; }
+.dash.is-dashboard .dstat:nth-child(3) { animation-delay: 460ms; }
+.dash.is-dashboard .dpanel { animation: dash-in-up 500ms var(--ease) var(--enter, 400ms) backwards; }
+/* rows and cards arrive in order once their data is there (short stagger, capped) */
+.dash.is-dashboard .dlist > li { --rise: 8px; animation: dash-in-up 400ms var(--ease) backwards; }
+.dash.is-dashboard .dlist > li:nth-child(2) { animation-delay: 60ms; }
+.dash.is-dashboard .dlist > li:nth-child(3) { animation-delay: 120ms; }
+.dash.is-dashboard .dlist > li:nth-child(4) { animation-delay: 180ms; }
+.dash.is-dashboard .dlist > li:nth-child(5) { animation-delay: 240ms; }
+.dash.is-dashboard .dlist > li:nth-child(n + 6) { animation-delay: 300ms; }
+.dash.is-dashboard .dcard { animation: dash-in-up 600ms var(--ease) backwards; }
+.dash.is-dashboard .dcard:nth-child(2) { animation-delay: 80ms; }
+.dash.is-dashboard .dcard:nth-child(n + 3) { animation-delay: 160ms; }
+.dash.is-dashboard .drules > div > dt, .dash.is-dashboard .drules > div > dd { animation: dash-in-up 500ms var(--ease) backwards; }
+.dash.is-dashboard .drules > div > svg { animation: dash-pop 300ms var(--ease) backwards; }
+.dash.is-dashboard .drules > div:nth-child(2) > * { animation-delay: 60ms; }
+.dash.is-dashboard .drules > div:nth-child(3) > * { animation-delay: 120ms; }
+.dash.is-dashboard .drules > div:nth-child(4) > * { animation-delay: 180ms; }
+.dash.is-dashboard .drules > div:nth-child(5) > * { animation-delay: 240ms; }
+.dash.is-dashboard .drules > div:nth-child(6) > * { animation-delay: 300ms; }
+.dash.is-dashboard .drules > div:nth-child(n + 7) > * { animation-delay: 360ms; }
+
+/* ---- 3. shared components ---- */
+.dash-nav a { transition-duration: 200ms; }
+.dash-nav a .icon3d { transition: transform 200ms var(--ease); }
+.dash-avatar { transition: transform 200ms var(--ease); }
+.dbtn { transition-duration: 200ms; }
+.dbtn:active { transform: scale(0.97); transition-duration: 120ms; }
+.dagent-say button { transition: transform 150ms var(--ease), opacity 150ms ease; }
+.dagent-say button:active:not(:disabled) { transform: scale(0.92); }
+.dagent-status { transition: background-color 300ms ease, color 300ms ease; }
+.dash-bell-icon { display: grid; transform-origin: 50% 10%; }
+.dash-bell-icon.is-ringing { animation: dash-ring 600ms ease-in-out; }
+@media (hover: hover) and (pointer: fine) {
+  .dash-nav a:hover .icon3d { transform: translateX(2px); }
+  .dash-user:hover .dash-avatar { transform: scale(1.03); }
+  .dbtn.is-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(245, 170, 0, 0.32); }
+  .dbtn:active, .dbtn.is-primary:active { transform: scale(0.97); }
+}
+
+/* ---- 4. the agent: the whole robot picture moves, according to what the agent is really doing ---- */
+/* idle: a slow 4 px float; stops while the card is off screen or the tab is hidden */
+.dagent-bot img { animation: dash-idle 4s ease-in-out infinite; }
+.dagent[data-paused] .dagent-bot img { animation-play-state: paused; }
+/* thinking: a message to the agent is being processed */
+.dagent.is-thinking .dagent-bot { animation: dash-breathe 1.6s ease-in-out infinite; }
+/* matching: a soft pink glow behind the robot, only while matching is running */
+.dagent-bot { position: relative; }
+.dagent-bot img { position: relative; }
+.dagent[data-mood='matching'] .dagent-bot::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(245, 170, 0, 0.38), rgba(245, 170, 0, 0)); animation: dash-glow 1.6s ease-in-out infinite; pointer-events: none; }
+/* match found: one confirmation */
+.dagent[data-mood='found'] .dagent-bot { animation: dash-found 520ms var(--ease); }
+/* unreachable: all robot motion stops */
+.dagent[data-mood='off'] .dagent-bot, .dagent[data-mood='off'] .dagent-bot img { animation: none; }
+
+/* ---- 5 / 6. role-specific ---- */
+/* search badge pulses only while the search is running */
+.dchip[data-live] { animation: dash-pulse 2s ease-out infinite; }
+/* progress: segments and markers ease to the real stage; a completed step's check pops in */
+.dsteps li::before { transition: background-color 600ms ease; }
+.dsteps i { transition: border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease; }
+.dsteps li.is-done i svg { animation: dash-check 350ms var(--ease) backwards; }
+/* a line that arrived while the page was open, and a rule that was just updated */
+.dash .dlist > li.is-new { animation: dash-new 1200ms var(--ease); }
+.drules > div.is-updated > * { animation: dash-flash 1000ms ease; }
+
+/* small screens: a wide table scrolls inside its own box instead of pushing the page sideways */
+@media (max-width: 900px) {
+  .dash-content table, .ddialog table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+}
+
+@media (max-width: 560px) {
+  .dash-banner-bg img.dash-portrait-in { left: 50%; transform: translateX(-50%); height: 96%; }
+}

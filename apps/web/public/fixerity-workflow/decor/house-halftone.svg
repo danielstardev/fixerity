@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+<defs>
+ <pattern id="dots" patternUnits="userSpaceOnUse" width="3.6" height="3.6"><circle cx="1.8" cy="1.8" r=".78" fill="#eda527"/></pattern>
+ <pattern id="lightdots" patternUnits="userSpaceOnUse" width="4.1" height="4.1"><circle cx="2" cy="2" r=".55" fill="#f0aa31"/></pattern>
+ <linearGradient id="fade"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".33" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".72"/></linearGradient>
+ <mask id="f"><rect width="360" height="280" fill="url(#fade)"/></mask>
+</defs>
+<g mask="url(#f)" fill="url(#dots)" stroke="#e9a827" stroke-width=".65" stroke-dasharray="1.5 2.4">
+ <path d="M12 148 75 83 135 100 192 27 329 88 358 108 358 218 16 262Z" fill="url(#lightdots)" stroke="none"/>
+ <path d="M20 151 84 79 145 117 136 128 84 94 25 160ZM133 119 192 26 355 93 355 104 195 43 143 130Z"/>
+ <path d="M27 158 84 96 136 131 136 226 27 247ZM144 130 195 43 347 104 347 221 144 237Z"/>
+ <path d="M199 43 347 104 347 221 199 235Z" fill="url(#lightdots)"/>
+ <path d="m294 65 2-53 24-4 10 12-3 62Z M291 13l23-11 20 12-5 10-34-5Z"/>
+ <path d="M99 116 115 125 115 147 99 137ZM174 87 191 64 210 74 210 99 174 113Z" fill="url(#dots)"/>
+ <path d="M44 164 61 142 78 143 78 189 44 197ZM91 145 119 151 119 190 91 199ZM164 144 192 133 192 188 164 194ZM211 130 240 133 240 185 211 190ZM264 141 290 144 290 184 264 188ZM309 148 331 150 331 181 309 187Z" fill="url(#lightdots)" stroke-width="1.6"/>
+ <path d="M54 152v42m10-49v47m-20-15 34-9m27-21v48m-14-21 28-5m59-30v53m-14-25 28-5m33-34v57m-14-29 29-3m38-14v44m-14-21 26-2m30-14v35m-11-18 22-1" fill="none" stroke-width="1.4"/>
+ <path d="M113 229v-27l22-7 0 37M145 234 144 203 154 201 154 233M196 233v-35l24-4 1 35M247 227v-34l16-3v35" fill="url(#lightdots)"/>
+ <path d="M133 132 347 105 347 112 133 140ZM130 236 347 218 351 223 130 243Z" fill="url(#dots)"/>
+ <path d="M20 246 347 221 358 230 26 255Z"/>
+ <path d="M11 233c8-20 16-24 26-8 3-25 22-25 27-7 9-24 21-22 27-1 8-13 19-12 26 3v30L11 266Z" fill="url(#lightdots)" stroke="none"/>
+ <path d="M247 231c7-28 18-33 25-10 4-30 24-30 29-4 9-18 20-15 26-2 6-19 17-17 25-4l6 30-111 11Z" fill="url(#dots)" stroke="none"/>
+ <path d="M2 269 350 244" fill="none" stroke-width="1.5"/>
+</g>
+</svg>

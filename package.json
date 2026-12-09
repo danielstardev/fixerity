@@ -1,0 +1,36 @@
+{
+  "name": "fixerity",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "bootstrap": "pnpm install && pnpm db:bootstrap && pnpm db:migrate && pnpm seed",
+    "db:bootstrap": "pnpm --filter @fixerity/db bootstrap",
+    "db:migrate": "pnpm --filter @fixerity/db migrate",
+    "seed": "pnpm --filter @fixerity/api seed",
+    "seed:showcase": "pnpm --filter @fixerity/api seed:showcase",
+    "dev": "node scripts/dev.mjs",
+    "demo": "pnpm --filter @fixerity/web build && node scripts/dev.mjs --web=start",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "pnpm --filter @fixerity/domain test && pnpm --filter @fixerity/customer-agent test",
+    "test:integration": "pnpm --filter @fixerity/api test",
+    "e2e": "pnpm --filter @fixerity/e2e test",
+    "load": "pnpm --filter @fixerity/api load",
+    "reset-demo": "pnpm --filter @fixerity/api reset-demo"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "eslint": "^9.17.0",
+    "@eslint/js": "^9.17.0",
+    "typescript-eslint": "^8.19.0"
+  }
+}

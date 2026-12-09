@@ -1,0 +1,145 @@
+/* Customer / tradesperson cards: layout of design/Fixerity_Final_Role_Cards_Update, with the
+   "premium role cards" entrance. The section has no background of its own: it shares the hero's. */
+.ac { position: relative; z-index: 2; background: transparent; color: #171717; padding: clamp(14px, 2vw, 28px) 0 clamp(26px, 3vw, 44px); }
+/* on the page's shared content rail */
+.ac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--lp-card-gap, 24px); width: 100%; max-width: calc(var(--lp-max, 1440px) + 2 * var(--lp-gutter, 24px)); margin-inline: auto; padding-inline: var(--lp-gutter, 24px); }
+
+.ac-card { position: relative; isolation: isolate; container-type: inline-size; min-width: 0; min-height: 320px; display: flex; flex-direction: column; padding: 22px 24px; border-radius: 26px; box-shadow: 0 12px 32px rgba(156, 105, 0, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.9); transform-origin: center bottom; --photo-pos: 58% 60%; }
+.ac-card.is-shop { --photo-pos: 86% 62%; }
+.ac-card * { box-sizing: border-box; }
+.ac-card ul { list-style: none; margin: 0; padding: 0; }
+.ac-card img { max-width: none; }
+/* the deeper shadow used on hover is a layer of its own, so only its opacity changes */
+.ac-card::after { content: ''; position: absolute; inset: 0; z-index: -3; border-radius: inherit; box-shadow: 0 18px 40px rgba(156, 105, 0, 0.17); opacity: 0; transition: opacity 220ms ease-out; pointer-events: none; }
+
+/* ---- artwork, behind the text ---- */
+.ac-surface { position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: linear-gradient(140deg, #fffefb 0%, #fffaf0 55%, #fff4dd 100%); pointer-events: none; }
+/* the photo region: right 44% of the card, top 70%; the mask stays still, only the picture inside moves */
+.ac-photo, .ac-wave { position: absolute; z-index: -1; top: 0; right: 0; width: 44%; height: 70%; pointer-events: none; }
+.ac-photo { overflow: hidden; border-top-right-radius: 26px; -webkit-mask: url('/gold/cards/role-photo-mask.svg') center / 100% 100% no-repeat; mask: url('/gold/cards/role-photo-mask.svg') center / 100% 100% no-repeat; }
+.ac-photo img { object-fit: cover; object-position: var(--photo-pos); }
+.ac-wave { background: url('/gold/cards/role-photo-wave.svg') center / 100% 100% no-repeat; }
+
+/* ---- content, in normal flow ---- */
+.ac-head { display: flex; align-items: center; gap: 14px; }
+.ac-icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(150deg, #fffefb, #fff5df); box-shadow: 0 4px 12px rgba(214, 150, 0, 0.14), inset 0 0 0 1px #fff; }
+.ac-icon img { width: 40px; height: 40px; object-fit: contain; }
+.ac-head h2 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; color: #171717; }
+.ac-head h2 span { color: #f5aa00; }
+.ac-head p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; color: #4a4439; }
+
+.ac-card .ac-points { display: grid; gap: 9px; margin: 16px 0 18px 4px; max-width: 62%; }
+.ac-points li { display: flex; align-items: flex-start; gap: 11px; font-size: 15px; line-height: 1.35; color: #171717; }
+/* the hero's tick: plain gold stroke, no circle */
+.ac-points svg { flex: none; margin-top: 1px; color: #f5aa00; stroke-width: 3; }
+
+.ac-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: auto; }
+.ac-cta { flex: none; display: flex; }
+.ac-cta .btn svg { transition: translate 180ms ease-out; }
+.ac-tiles { display: grid; grid-template-columns: repeat(3, 66px); gap: 8px; }
+.ac-tiles li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 7px 3px; border-radius: 14px; background: linear-gradient(160deg, #fffefb, #fff6e2); box-shadow: 0 4px 12px rgba(156, 105, 0, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.95); text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.12; color: #171717; }
+.ac-tiles img { width: 22px; height: 22px; }
+
+/* a card too narrow for button and badges on one line puts the badges under the button */
+@container (max-width: 519px) {
+  .ac-foot { flex-direction: column; align-items: stretch; gap: 14px; }
+  .ac-cta { align-self: flex-start; }
+  .ac-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; }
+  .ac-card .ac-points { max-width: 60%; }
+}
+
+/* ---- stacked ---- */
+/* one card per row once two would be too narrow for text beside the photo; a readable measure, centred */
+@media (max-width: 899px) {
+  .ac-grid { grid-template-columns: minmax(0, 1fr); max-width: calc(760px + 2 * var(--lp-gutter, 24px)); }
+}
+
+/* ---- phones: photo in its own region, badges in three columns, full-width button ---- */
+@media (max-width: 599px) {
+  .ac-grid { gap: 20px; }
+  .ac-card { min-height: 0; padding: 18px; border-radius: 22px; --photo-pos: 50% 58%; }
+  .ac-card.is-shop { --photo-pos: 78% 62%; }
+  .ac-wave { display: none; }
+  .ac-photo { order: 3; position: relative; z-index: auto; width: auto; height: 180px; margin-bottom: 14px; border-radius: 50% 50% 16px 16px / 26px 26px 16px 16px; -webkit-mask: none; mask: none; }
+  .ac-head { gap: 12px; }
+  .ac-icon { width: 48px; height: 48px; }
+  .ac-icon img { width: 38px; height: 38px; }
+  .ac-head h2 { font-size: 24px; }
+  .ac-card .ac-points { max-width: none; margin: 14px 0 16px 2px; }
+  .ac-foot { order: 4; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 0; }
+  .ac-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 10px; order: -1; }
+  .ac-tiles li { min-height: 68px; font-size: 12px; }
+  .ac-cta { align-self: stretch; }
+  .ac-cta .btn { width: 100%; min-height: 48px; }
+}
+@media (max-width: 359px) {
+  .ac-head h2 { font-size: 22px; }
+  .ac-head p { font-size: 14px; }
+  .ac-cta .btn { padding-left: 14px; padding-right: 14px; font-size: 17px; }
+}
+
+/* ============================== entrance (plays once per card) ==============================
+   --k scales the delays and durations (1 on desktop, shorter when stacked), --off is the 120 ms
+   the second card waits when the two start together, --d / --t are each piece's start and length. */
+.ac-card { --k: 1; --off: 0ms; --rise: 22px; --row-step: 100ms; --tile-step: 70ms; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.ac-card.is-follow { --off: 120ms; }
+@media (max-width: 899px) {
+  .ac-card { --k: 0.62; --rise: 12px; --row-step: 55ms; --tile-step: 50ms; }
+}
+
+@keyframes ac-fade { from { opacity: 0; } }
+@keyframes ac-card { from { transform: translateY(var(--rise)) scale(0.985); } }
+@keyframes ac-photo { from { transform: scale(1.045); } }
+@keyframes ac-tile { from { transform: translateY(8px) scale(0.92); } }
+@keyframes ac-up { from { transform: translateY(8px); } }
+@keyframes ac-row { from { transform: translateX(-8px); } }
+@keyframes ac-tick { from { transform: translateX(-8px) scale(0.85); } }
+@keyframes ac-still { from { transform: none; } }
+/* fallback when the script never arrives: everything simply appears */
+@keyframes ac-late { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* pieces that take part: hidden until their card plays */
+  .ac[data-anim] .ac-card:not(.is-in) :is(.ac-surface, .ac-photo img, .ac-wave, .ac-icon, .ac-head h2, .ac-head p, .ac-points svg, .ac-points span, .ac-tiles li, .ac-cta) { opacity: 0; }
+  .ac[data-anim] .ac-card:not(.is-in) { box-shadow: none; }
+  .ac[data-anim='wait'] .ac-card :is(.ac-surface, .ac-photo img, .ac-wave, .ac-icon, .ac-head h2, .ac-head p, .ac-points svg, .ac-points span, .ac-tiles li, .ac-cta) { animation: ac-late 1ms linear 4s both; }
+
+  .ac-card.is-in:not(.is-instant) { animation: ac-card calc(700ms * var(--k)) var(--ease) var(--off) backwards; }
+  .ac-card.is-in:not(.is-instant) :is(.ac-surface, .ac-photo img, .ac-wave, .ac-icon, .ac-head h2, .ac-head p, .ac-points svg, .ac-points span, .ac-tiles li, .ac-cta) {
+    animation: ac-fade var(--t) ease-out calc(var(--d) + var(--off)) backwards, var(--move, ac-up) var(--t) var(--ease) calc(var(--d) + var(--off)) backwards;
+  }
+  .ac-card .ac-surface { --d: 0ms; --t: calc(700ms * var(--k)); --move: ac-still; }
+  .ac-card .ac-photo img { --d: calc(250ms * var(--k)); --t: calc(600ms * var(--k)); --move: ac-photo; }
+  .ac-card .ac-wave { --d: calc(250ms * var(--k)); --t: calc(600ms * var(--k)); --move: ac-still; }
+  .ac-card .ac-icon { --d: calc(350ms * var(--k)); --t: calc(500ms * var(--k)); --move: ac-tile; }
+  .ac-card .ac-head h2 { --d: calc(450ms * var(--k)); --t: calc(430ms * var(--k)); }
+  .ac-card .ac-head p { --d: calc(520ms * var(--k)); --t: calc(430ms * var(--k)); }
+  /* rows: the tick leads its label by 40 ms; each row takes 300 ms in all */
+  .ac-card .ac-points li { --row: calc(600ms * var(--k) + var(--i) * var(--row-step)); }
+  .ac-card .ac-points li:nth-child(1), .ac-card .ac-tiles li:nth-child(1) { --i: 0; }
+  .ac-card .ac-points li:nth-child(2), .ac-card .ac-tiles li:nth-child(2) { --i: 1; }
+  .ac-card .ac-points li:nth-child(3), .ac-card .ac-tiles li:nth-child(3) { --i: 2; }
+  .ac-card .ac-points li:nth-child(4) { --i: 3; }
+  .ac-card .ac-points svg { --d: var(--row); --t: 260ms; --move: ac-tick; }
+  .ac-card .ac-points span { --d: calc(var(--row) + 40ms); --t: 260ms; --move: ac-row; }
+  .ac-card .ac-tiles li { --d: calc(1000ms * var(--k) + var(--i) * var(--tile-step)); --t: 260ms; }
+  .ac-card .ac-cta { --d: calc(1150ms * var(--k)); --t: calc(500ms * var(--k)); }
+  /* the card's own soft shadow arrives with its surface */
+  .ac-card { transition: box-shadow 500ms ease-out, translate 220ms var(--ease); }
+}
+
+/* ---- hover, mouse only; independent translate / scale so the entrance is never overwritten ---- */
+.ac-photo img { transition: scale 450ms var(--ease); }
+.ac-icon { transition: translate 200ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .ac-card:hover { translate: 0 -3px; }
+  .ac-card:hover::after { opacity: 1; }
+  .ac-card:hover .ac-photo img { scale: 1.02; }
+  .ac-card:hover .ac-icon { translate: 0 -2px; }
+  .ac-cta .btn:hover svg { translate: 3px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-card, .ac-card *, .ac-card::after { animation: none !important; transition: none !important; }
+  .ac-card:hover, .ac-card:hover .ac-icon, .ac-cta .btn:hover svg { translate: none; }
+  .ac-card:hover .ac-photo img { scale: none; }
+}

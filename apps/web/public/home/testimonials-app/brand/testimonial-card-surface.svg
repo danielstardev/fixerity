@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="159" viewBox="0 0 370 159" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cream" x1="0" y1="0" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#fffaf5"/>
+      <stop offset=".53" stop-color="#fcf8f3"/>
+      <stop offset="1" stop-color="#f8f1e9"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="1" cy="1" r=".63">
+      <stop offset="0" stop-color="#ffe8bd" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#fff7ed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#cream)" d="M0 0h370v159H0z"/>
+  <path fill="url(#warm)" d="M0 0h370v159H0z"/>
+</svg>

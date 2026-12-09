@@ -1,0 +1,68 @@
+/* Operations dashboard (od-*). Uses the gold tokens from globals.css. */
+.od-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+.od-tile { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; color: var(--ink); text-decoration: none; box-shadow: 0 4px 14px rgba(120, 84, 0, 0.05); transition: border-color 0.15s, transform 0.15s; min-width: 0; }
+.od-tile:hover, .od-tile:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+.od-tile img { flex: none; }
+.od-tile-text { min-width: 0; }
+.od-tile strong { display: block; font-size: 28px; line-height: 1.1; font-weight: 700; }
+.od-tile span { display: block; font-size: 13.5px; color: #5f5a4c; }
+.od-tile small { display: block; font-size: 12.5px; font-weight: 600; margin-top: 2px; color: #5f5a4c; }
+.od-tile[data-tone='alert'] { border-color: #c0392b; background: #fff8f7; }
+.od-tile[data-tone='alert'] strong, .od-tile[data-tone='alert'] small { color: #a32a1d; }
+.od-tile[data-tone='calm'] strong { color: #1d7a46; }
+
+.od-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.od-card h2 { margin: 0 0 4px; font-size: 18px; }
+.od-card > .muted { margin: 0 0 10px; }
+.od-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.od-head a { font-weight: 600; font-size: 14px; white-space: nowrap; }
+
+.od-list { list-style: none; margin: 0; padding: 0; }
+.od-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 10px 0; border-top: 1px solid #f1e6cc; }
+.od-item:first-child { border-top: 0; }
+.od-item-what { min-width: 0; }
+.od-item-what strong { display: block; font-weight: 600; }
+.od-item-what span { display: block; font-size: 13px; color: #5f5a4c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-due { font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 10px; border: 1px solid #e9c76a; background: #fffaf0; white-space: nowrap; }
+.od-due[data-late='true'] { border-color: #c0392b; background: #fdecec; color: #a32a1d; }
+.od-go { font-weight: 600; white-space: nowrap; }
+
+.od-rows { width: 100%; border-collapse: collapse; background: transparent; }
+.od-rows td { padding: 7px 0; border-bottom: 1px solid #f1e6cc; }
+.od-rows tr:last-child td { border-bottom: 0; }
+.od-rows td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+.od-rows a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.od-rows a:hover { text-decoration: underline; }
+.od-late { color: #a32a1d; font-size: 12.5px; font-weight: 600; margin-left: 8px; }
+
+.od-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.od-four h3 { margin: 0 0 6px; font-size: 15px; }
+.od-ok { display: flex; align-items: center; gap: 8px; color: #1d7a46; font-weight: 600; margin: 0; }
+
+.od-payout { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 14px; align-items: center; padding: 9px 0; border-top: 1px solid #f1e6cc; }
+.od-payout:first-of-type { border-top: 0; }
+.od-payout span { font-size: 13px; color: #5f5a4c; }
+
+.od-table-wrap { overflow-x: auto; }
+.od-jobs th, .od-jobs td { white-space: nowrap; }
+.od-jobs td.od-wrap { white-space: normal; min-width: 160px; }
+
+@media (max-width: 1100px) {
+  .od-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .od-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .od-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .od-tile { padding: 12px; gap: 8px; }
+  .od-tile img { display: none; }
+  .od-four { grid-template-columns: minmax(0, 1fr); }
+  .od-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .od-item .od-due { grid-column: 1; justify-self: start; }
+  .od-item .od-go { grid-row: 1; grid-column: 2; }
+  .od-payout { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-tile { transition: none; }
+  .od-tile:hover { transform: none; }
+}

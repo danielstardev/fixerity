@@ -1,0 +1,18 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.next/
+coverage/
+*.log
+test-results/
+playwright-report/
+.local-storage/
+.local-storage-test/
+test-results/
+playwright-report/
+.next-dev/
+
+# design source files are kept out of the repository
+/design/

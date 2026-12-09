@@ -1,0 +1,344 @@
+/* Home page. Layout from design/Fixerity_Extended_Homepage_Assets; palette and hero demo from
+   design/Fixerity_Gold_Landing_Animation_Corrected (gold #F5AA00, black, white, cream #FFF8E8).
+   Shared header and buttons live in globals.css and are recoloured for this page at the end of this file. */
+.hp { background: linear-gradient(180deg, #fff8e8 0%, #fffdf6 30%, #fff6de 62%, #fffaf0 100%); min-height: 100vh; overflow-x: hidden; color: var(--ink); }
+.hp :where(h1, h2, h3, p, ul, ol, blockquote) { margin: 0; padding: 0; }
+.hp :where(ul, ol) { list-style: none; }
+.hp img:where(:not(.fw-workflow *, .wc-section *, .fa-section *)) { display: block; max-width: 100%; height: auto; }
+/* ---------- shared layout of the landing page ----------
+   One content rail for every section: --lp-max wide at most, with --lp-gutter either side. Artwork (waves,
+   photos, the tree) is laid out against the full page width instead and never sets the width of content.
+   .lp-container and the older .hp-wrap are the same primitive; each section uses it exactly once. */
+.hp {
+  --lp-max: 1440px;
+  --lp-gutter: clamp(16px, 3.1vw, 48px);
+  --lp-section-space: clamp(36px, 4.5vw, 72px);
+  --lp-card-gap: clamp(12px, 1.7vw, 24px);
+  --lp-gold: #f5aa00;
+  --lp-gold-dark: #b87800;
+  --lp-ink: #17130a;
+  --lp-radius: clamp(16px, 1.7vw, 24px);
+  --lp-shadow: 0 8px 24px rgba(120, 84, 0, 0.09);
+  --lp-h2: clamp(26px, 2.8vw, 44px);
+  --lp-h3: clamp(18px, 1.65vw, 24px);
+  --lp-body: clamp(15px, 1.12vw, 18px);
+  --gutter-home: var(--lp-gutter); --card: rgba(255, 255, 255, 0.82); --shadow: var(--lp-shadow);
+}
+.hp .lp-container, .hp-wrap { width: 100%; max-width: calc(var(--lp-max) + 2 * var(--lp-gutter)); margin-inline: auto; padding-inline: var(--lp-gutter); box-sizing: border-box; min-width: 0; }
+.hp .lp-title { font-size: var(--lp-h2); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.hp-accent { color: #e39b00; }
+
+.hp-section { padding-top: var(--lp-section-space); }
+.hp-h2 { text-align: center; font-size: var(--lp-h2); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.hp-sub { text-align: center; margin-top: 6px !important; font-size: var(--lp-body); color: #2a2618; }
+
+.hp-checks { display: grid; gap: 7px; }
+.hp-checks li { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.hp-checks svg { flex: none; color: var(--accent); stroke-width: 3; }
+.hp-checks-row { display: flex; flex-wrap: wrap; gap: 8px 30px; margin-top: 20px !important; }
+.hp-checks-row li { gap: 7px; font-weight: 500; }
+
+.hp-arrow { position: absolute; color: var(--accent); }
+
+/* ---------- top: header + hero + audiences + steps share one wavy background ---------- */
+.hp-top { position: relative; }
+.hp-top::before { content: ''; position: absolute; inset: 0; background: radial-gradient(1100px 520px at 88% -4%, rgba(245, 170, 0, 0.22), transparent 62%), radial-gradient(900px 460px at -6% 34%, rgba(255, 222, 140, 0.4), transparent 66%), radial-gradient(900px 380px at 60% 100%, rgba(255, 233, 176, 0.5), transparent 70%); pointer-events: none; }
+.hp-top > * { position: relative; }
+.hp-top .site-header { position: relative; background: transparent; border-bottom: 0; z-index: 6; }
+/* header on the shared rail, with a menu button in place of the links on narrow screens */
+.hp .site-header-inner { max-width: calc(var(--lp-max) + 2 * var(--lp-gutter)); padding-inline: var(--lp-gutter); gap: clamp(10px, 2vw, 24px); }
+.hp .site-links { gap: clamp(14px, 2.4vw, 44px); min-width: 0; }
+.hp .site-actions { gap: clamp(8px, 1.2vw, 16px); }
+.hp .site-menu-btn { display: none; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid #f5aa00; border-radius: 12px; background: #fff; color: #17130a; cursor: pointer; }
+.hp .site-menu { position: absolute; top: 100%; left: var(--lp-gutter); right: var(--lp-gutter); z-index: 7; display: grid; gap: 12px; margin-top: 6px; padding: 14px; border: 1px solid #f6e7c2; border-radius: 18px; background: #fffdf6; box-shadow: 0 18px 40px rgba(120, 84, 0, 0.18); }
+.hp .site-menu[hidden] { display: none; }
+.hp .site-menu nav { display: grid; }
+.hp .site-menu nav :is(a, span) { display: flex; align-items: center; min-height: 46px; padding: 0 12px; border-radius: 10px; font-size: 17px; font-weight: 500; color: #17130a; text-decoration: none; }
+.hp .site-menu nav span { color: #7a7362; cursor: default; }
+.hp .site-menu nav a:hover, .hp .site-menu nav a:focus-visible { background: #fff3d1; }
+.hp .site-menu nav a:focus-visible { outline: 3px solid rgba(245, 170, 0, 0.65); outline-offset: -2px; }
+.hp .site-menu-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; padding-top: 12px; border-top: 1px solid #f3e4bd; }
+.hp .site-menu-actions .btn { min-height: 46px; }
+@media (max-width: 999px) {
+  .hp .site-links { display: none; }
+  .hp .site-actions { margin-left: auto; }
+  .hp .site-menu-btn { display: inline-grid; }
+}
+/* the secondary action, then both, move into the menu as the header gets tight */
+@media (max-width: 599px) {
+  .hp .site-actions .btn-outline { display: none; }
+}
+@media (max-width: 419px) {
+  .hp .site-actions { display: none; }
+  .hp .site-menu-btn { margin-left: auto; }
+}
+@media (min-width: 1000px) {
+  .hp .site-menu { display: none; }
+}
+
+/* Header and hero share one band, with the kit's wave across its background (never over the text). */
+.hp-heroband { position: relative; isolation: isolate; }
+/* the wave keeps to the top of the band: a tall stacked hero must not stretch it */
+.hp-heroband::before { content: ''; position: absolute; inset: 0 0 auto 0; height: min(100%, clamp(420px, 44vw, 860px)); z-index: -1; background: url('/gold/hero-wave-desktop.svg') center / 100% 100% no-repeat; pointer-events: none; }
+/* One wave runs across the seam between the hero and the role cards (design/Fixerity_Final_Role_Cards_Update):
+   centred on the seam, behind the content of both, never clipped there. It replaces the old bottom-left hero wave. */
+.hp-heroband::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: clamp(100px, 16vw, 240px); transform: translateY(50%); background: url('/gold/shared-section-wave.svg') center / 100% 100% no-repeat; pointer-events: none; }
+/* Two columns, 44 / 56, on the shared rail; the headline sits at the vertical middle of the demo. */
+.hp-hero { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); align-items: center; gap: clamp(24px, 4vw, 64px); padding-top: clamp(18px, 2.4vw, 30px); padding-bottom: clamp(28px, 3.4vw, 46px); }
+.hp-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.hp-hero-copy h1 { font-size: clamp(36px, 5.6vw, 88px); line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+/* The hero heading is live text: black, with the brand name in gold. */
+.hp-hero-title { color: #101010; }
+.hp-hero-title span { color: #f5aa00; }
+.hp-lead { margin-top: clamp(12px, 1.4vw, 18px) !important; max-width: 600px; font-size: clamp(18px, 1.5vw, 24px); line-height: 1.32; color: #17130a; }
+.hp-hero-copy .btn { margin-top: 22px; }
+.hp-hero-demo { min-width: 0; padding-inline: clamp(0px, 1.4vw, 20px); }
+.hp-hero-demo .gd { align-items: flex-end; }
+
+/* ---------- why ---------- */
+
+/* ---------- projects ---------- */
+
+/* ---------- testimonials ---------- */
+
+/* ---------- app ---------- */
+
+/* ---------- FAQ ---------- */
+.hp-faq { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; margin-top: clamp(18px, 2vw, 28px); }
+.hp-faq-list { display: grid; gap: 6px; }
+.hp-faq details { border-radius: 12px; background: var(--card); box-shadow: 0 2px 10px rgba(120, 84, 0, 0.07); }
+.hp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 12px clamp(14px, 1.6vw, 22px) 12px clamp(18px, 2.4vw, 34px); font-size: clamp(16px, 1.25vw, 18px); font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
+.hp-faq summary::-webkit-details-marker { display: none; }
+.hp-faq summary svg { flex: none; transition: transform 0.15s; }
+.hp-faq details[open] summary svg { transform: rotate(180deg); }
+.hp-faq details p { padding: 0 clamp(18px, 4vw, 60px) 16px clamp(18px, 2.4vw, 34px); font-size: 16px; line-height: 1.45; color: #4a4334; }
+.hp-faq-help { text-align: center; }
+.hp-question { position: relative; display: inline-grid; place-items: center; width: 110px; height: 96px; border-radius: 30px; color: #fff; font-size: 70px; font-weight: 700; line-height: 1; background: linear-gradient(160deg, #ffcf5c, #f5aa00); box-shadow: 0 14px 26px rgba(245, 170, 0, 0.25), inset 0 4px 10px rgba(255, 255, 255, 0.5); }
+.hp-question::after { content: ''; position: absolute; left: 14px; bottom: -14px; width: 30px; height: 26px; background: #f5aa00; clip-path: polygon(0 100%, 30% 0, 100% 0); }
+.hp-faq-help h3 { margin-top: 26px; font-size: 25px; font-weight: 700; }
+.hp-faq-help p { margin-top: 4px; font-size: 16px; }
+.hp-contact { margin-top: 14px; padding: 10px 24px; color: #17130a; cursor: default; }
+
+/* ---------- closing band ---------- */
+.hp-cta { margin-top: var(--lp-section-space); background: linear-gradient(to bottom, transparent 0, transparent 50%, #0b0b0b 50%, #0b0b0b 100%); }
+.hp-cta-band { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: clamp(22px, 2.4vw, 32px) clamp(20px, 4vw, 52px); border-radius: var(--lp-radius); border: 1px solid rgba(245, 170, 0, 0.32); color: #fff; background: radial-gradient(560px 280px at 100% 125%, rgba(245, 170, 0, 0.6), transparent 70%), radial-gradient(440px 220px at 0% -25%, rgba(245, 170, 0, 0.28), transparent 70%), #0b0b0b; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); }
+.hp-cta-band > div { min-width: 0; flex: 1 1 320px; }
+.hp-cta-band h2 { font-size: clamp(24px, 2.5vw, 38px); font-weight: 700; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+.hp-cta-band p { margin-top: 6px; font-size: var(--lp-body); opacity: 0.95; }
+.hp-cta-btn { min-height: 48px; padding: 12px 28px; font-size: clamp(18px, 1.5vw, 21px); color: #000; background: linear-gradient(180deg, #ffbe2e, #f5aa00); border-color: #f5aa00; }
+
+/* ---------- footer ---------- */
+.hp-footer { margin-top: 0; padding: clamp(26px, 3vw, 40px) 0 0; color: #e9e4d6; background: #0b0b0b; }
+.hp-footer-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); gap: 24px; }
+.hp-footer .brand-name { color: #fff; font-size: 34px; }
+.hp-footer-brand p { margin-top: 12px; max-width: 300px; font-size: 15px; line-height: 1.4; }
+.hp-footer h3 { font-size: 19px; font-weight: 700; color: #fff; }
+.hp-footer nav ul { display: grid; gap: 2px; margin-top: 8px; }
+.hp-footer nav :is(a, span) { display: inline-flex; align-items: center; min-height: 32px; }
+.hp-footer nav a, .hp-footer nav span { font-size: 16px; color: #e9e4d6; text-decoration: none; }
+.hp-footer nav a:hover { color: #fff; text-decoration: underline; }
+.hp-footer-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 26px; padding-top: 16px; padding-bottom: 18px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-size: 15px; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1023px) {
+  /* the support note moves under the questions as one compact row */
+  .hp-faq { grid-template-columns: minmax(0, 1fr); }
+  .hp-faq-help { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 20px; padding: 16px clamp(16px, 3vw, 28px); border-radius: var(--lp-radius); background: var(--card); box-shadow: 0 2px 10px rgba(120, 84, 0, 0.07); text-align: left; }
+  .hp-faq-help .hp-question { grid-row: span 2; width: 64px; height: 56px; border-radius: 18px; font-size: 40px; }
+  .hp-faq-help .hp-question::after { left: 9px; bottom: -8px; width: 18px; height: 15px; }
+  .hp-faq-help h3 { margin-top: 0; font-size: 20px; }
+  .hp-faq-help p { margin-top: 0; grid-column: 2; }
+  .hp-faq-help .hp-contact { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; }
+  .hp-footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hp-footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .hp-cta-band { flex-direction: column; align-items: stretch; }
+  .hp-cta-band > div { flex-basis: auto; }
+  .hp-cta-btn { width: 100%; white-space: normal; }
+  .hp-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hp-footer-bottom { flex-direction: column; }
+  .hp-footer nav :is(a, span) { min-height: 44px; }
+}
+@media (max-width: 599px) {
+  .hp-faq-help { grid-template-columns: auto minmax(0, 1fr); }
+  .hp-faq-help .hp-contact { grid-column: 1 / -1; grid-row: auto; margin-top: 10px; min-height: 44px; }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Motion (see home-motion.ts). Entrance animations only: every rule below ends at the element's
+ * normal, un-animated state, so the page looks exactly as it does without this block.
+ * ---------------------------------------------------------------------------------------- */
+.hp { --rv-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes hp-in-down { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes hp-in-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes hp-in-left { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes hp-in-right { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+/* The hero picture is the largest paint on the page: it starts partly visible so its first paint is not delayed. */
+@keyframes hp-in-hero { from { opacity: 0.35; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+
+/* Owner decision (2026-11-26): the landing page always animates, also when the device asks for reduced motion. */
+@media all {
+  /* On load (pure CSS, so there is no flash and nothing depends on JavaScript): header, hero, audience cards.
+     fill-mode is backwards only: once an entrance ends the element is back on its normal styles, with no
+     animation effect left holding it on its own layer (which would change text smoothing). */
+  .hp .site-header { animation: hp-in-down 350ms var(--rv-ease) backwards; }
+  .hp-hero-copy > h1 { animation: hp-in-up 700ms var(--rv-ease) 60ms backwards; }
+  .hp-hero-copy > .hp-lead { animation: hp-in-up 700ms var(--rv-ease) 150ms backwards; }
+  .hp-hero-copy > .btn { animation: hp-in-up 700ms var(--rv-ease) 240ms backwards; }
+  .hp-hero-copy > .hp-checks { animation: hp-in-up 700ms var(--rv-ease) 330ms backwards; }
+  .hp-hero-demo { animation: hp-in-hero 900ms var(--rv-ease) 80ms backwards; }
+
+  /* On scroll: start states apply only after home-motion.ts has switched motion on. */
+  .hp[data-motion='on'] [data-rv]:not([data-rv-in]) { opacity: 0; }
+  .hp[data-motion='on'] [data-rv='up']:not([data-rv-in]) { transform: translateY(30px); }
+  .hp[data-motion='on'] [data-rv='up-sm']:not([data-rv-in]) { transform: translateY(18px); }
+  .hp[data-motion='on'] [data-rv='left']:not([data-rv-in]) { transform: translateX(-30px); }
+  .hp[data-motion='on'] [data-rv='right']:not([data-rv-in]) { transform: translateX(30px); }
+  .hp[data-motion='on'] [data-rv='scale']:not([data-rv-in]) { transform: translateY(18px) scale(0.97); }
+  .hp[data-motion='on'] [data-rv='pop']:not([data-rv-in]) { transform: scale(0.98); }
+  /* The transition exists only while an element is entering, so hover and focus styles are untouched afterwards. */
+  .hp [data-rv][data-rv-run] { transition: opacity var(--rv-duration, 700ms) var(--rv-ease) var(--rv-delay, 0ms), transform var(--rv-duration, 700ms) var(--rv-ease) var(--rv-delay, 0ms); }
+
+  /* The mascot bobs twice after it arrives, then rests (under five seconds in total). */
+}
+@media (max-width: 760px) {
+  .hp-hero-demo { animation-name: hp-in-up; }
+  .hp[data-motion='on'] [data-rv='left']:not([data-rv-in]), .hp[data-motion='on'] [data-rv='right']:not([data-rv-in]) { transform: translateY(30px); }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Component motion: hover, press and the small reveals inside a block. Layered on the section
+ * reveals above; nothing here changes how the page looks at rest.
+ *
+ * Two rules keep the layers apart:
+ * - Hover/press transforms sit on elements whose entrance has already finished (the entrance
+ *   rules only apply before `data-rv-in`, and win on specificity while they do).
+ * - Inner reveals are keyed to the parent's `data-rv-run`, which exists only while that parent is
+ *   entering. They finish before it is removed, so no animation is left attached afterwards, and
+ *   content that was already on screen at load never plays them (no flash).
+ * ---------------------------------------------------------------------------------------- */
+.hp { --m-micro: 200ms; --m-card: 280ms; --m-in: 520ms; }
+
+@keyframes hp-in-up-sm { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hp-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes hp-spring { 0% { transform: scale(0.82); } 60% { transform: scale(1.07); } 100% { transform: none; } }
+@keyframes hp-grow { from { transform: scale(0.9); } to { transform: none; } }
+@keyframes hp-arrow-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes hp-dot-in { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes hp-pulse { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } }
+@keyframes hp-settle { from { transform: scale(1.02); } to { transform: none; } }
+@keyframes hp-star-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes hp-shine { from { transform: translateX(-130%); } to { transform: translateX(130%); } }
+
+/* ---- transitions (a transition changes nothing until a state changes) ---- */
+.hp .site-header .brand-mark,
+.hp a.btn,
+.hp-store,
+.hp .site-header .brand-mark, .hp a.btn, .hp-store { transition-duration: var(--m-micro); }
+.hp .icon3d { transition: transform var(--m-card) var(--rv-ease); }
+.hp-footer nav a { transition: color var(--m-micro) ease; }
+
+/* navigation underline: drawn only on hover or keyboard focus, growing from the left */
+.hp .site-links a { position: relative; }
+.hp .site-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform 220ms var(--rv-ease); pointer-events: none; }
+.hp .site-links a:focus-visible::after { transform: scaleX(1); }
+
+/* press: every real button-link compresses slightly (also on touch) */
+.hp a.btn:active { transform: scale(0.98); }
+
+@media (hover: hover) and (pointer: fine) {
+  .hp .site-header .brand:hover .brand-mark { transform: scale(1.03); }
+  .hp .site-links a:hover::after { transform: scaleX(1); }
+  .hp a.btn-primary:hover, .hp a.hp-cta-btn:hover { transform: translateY(-2px); }
+  .hp a.btn:active { transform: scale(0.98); }
+
+
+  /* a brief shine across the two main call-to-action buttons */
+  .hp-hero-copy > a.btn:hover::after, .hp a.hp-cta-btn:hover::after { animation: hp-shine 700ms ease-out; }
+}
+.hp-hero-copy > a.btn, .hp a.hp-cta-btn { position: relative; overflow: hidden; }
+.hp-hero-copy > a.btn::after, .hp a.hp-cta-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.38) 50%, transparent 62%); transform: translateX(-130%); pointer-events: none; }
+.hp a.hp-cta-btn::after { background: linear-gradient(105deg, transparent 38%, rgba(245, 170, 0, 0.14) 50%, transparent 62%); }
+
+/* ---- small reveals inside a block ---- */
+/* how it works: connector dots appear in order, the AI symbol pulses once, the final check grows in */
+
+/* AI: the speech bubble follows the mascot */
+
+/* why: the photo settles inside its own rounded frame */
+
+/* projects and testimonials: stars arrive one by one; portraits ease up to size */
+
+/* closing banner: heading, then description */
+.hp-cta-band[data-rv-run] h2 { animation: hp-in-up-sm 500ms var(--rv-ease) 120ms backwards; }
+.hp-cta-band[data-rv-run] p { animation: hp-in-up-sm 500ms var(--rv-ease) 220ms backwards; }
+
+/* ---- FAQ: the native <details> opens and closes smoothly where the browser supports it ----
+   Semantics, keyboard behaviour and open state are the browser's own; older browsers simply snap. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  .hp-faq details { interpolate-size: allow-keywords; }
+  .hp-faq details::details-content { block-size: 0; opacity: 0; overflow-y: clip; transition: block-size 280ms var(--rv-ease), opacity 280ms ease, content-visibility 280ms allow-discrete; }
+  .hp-faq details[open]::details-content { block-size: auto; opacity: 1; }
+}
+.hp-faq summary svg { transition-duration: 280ms; }
+
+/* entrance variants used by the trust bar and the app promotion */
+.hp[data-motion='on'] [data-rv='up-xs']:not([data-rv-in]) { transform: translateY(10px); }
+.hp[data-motion='on'] [data-rv='right-sm']:not([data-rv-in]) { transform: translateX(20px); }
+.hp[data-motion='on'] [data-rv='tilt']:not([data-rv-in]) { transform: perspective(900px) translateX(-20px) rotateY(3deg); }
+@media (max-width: 760px) {
+  .hp[data-motion='on'] [data-rv='right-sm']:not([data-rv-in]), .hp[data-motion='on'] [data-rv='tilt']:not([data-rv-in]) { transform: translateY(20px); }
+}
+
+
+/* ---------- responsive corrections (assistant bubble, project carousel) ---------- */
+/* dots under the project row: only where the arrows are hidden */
+
+/* Tablet: the robot and its bubble no longer fit side by side in half the page, so the bubble
+   sits above the robot with its tail pointing down at it. */
+@media (max-width: 1100px) {
+  /* in a column the flex-basis would become a height: size the bubble by its text instead */
+}
+@media (max-width: 760px) {
+  /* one full card with the edge of the next showing; the row runs to the screen edge */
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Gold palette for the shared pieces (header, buttons, brand mark, 3D icons) on this page only.
+ * The signed-in pages keep their own look.
+ * ---------------------------------------------------------------------------------------- */
+.hp { --accent: #f5aa00; --accent-dark: #b87800; --ink: #17130a; --line: #f1e2bd; --soft: #fff3d1; }
+.hp .btn { border-color: #f5aa00; }
+.hp .btn-primary { color: #000; background: linear-gradient(180deg, #ffbe2e, #f5aa00); box-shadow: 0 6px 14px rgba(245, 170, 0, 0.32); }
+.hp .btn-primary:hover { background: linear-gradient(180deg, #ffb515, #e39b00); }
+.hp .btn-outline { color: #17130a; background: #fff; }
+.hp .btn-outline svg { color: #17130a; }
+.hp .btn-outline:hover { background: #fff8e8; }
+.hp .btn:focus-visible, .hp .site-links a:focus-visible, .hp button:focus-visible, .hp summary:focus-visible { outline: 3px solid rgba(245, 170, 0, 0.65); outline-offset: 2px; }
+.hp .site-links a:hover { color: #b87800; }
+/* the kit's brand mark: gold F on a black disc */
+.hp .brand-badge { width: 38px; height: 38px; border-radius: 50%; background: url('/gold/brand-mark.svg') center / contain no-repeat; }
+.hp .brand-badge svg { display: none; }
+/* the 3D icon pack and the mascot artwork, shown in gold */
+.hp .icon3d { filter: sepia(1) saturate(5) hue-rotate(-14deg); }
+
+/* ---------- hero: responsive layout ---------- */
+/* Below 1100 px the demo no longer fits beside the headline at a readable size, so the hero stacks:
+   headline, button, trust items (centred, in a readable measure), then the demo, then its controls. */
+@media (max-width: 1099px) {
+  .hp-hero { grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3.4vw, 32px); }
+  .hp-hero-copy { width: 100%; max-width: 720px; margin-inline: auto; }
+  .hp-hero-copy h1 { font-size: clamp(36px, 7.4vw, 68px); }
+  .hp-hero-demo { padding-inline: 0; }
+  .hp-hero-demo .gd { align-items: center; }
+}
+@media (max-width: 767px) {
+  .hp-heroband::before { background-image: url('/gold/hero-wave-mobile.svg'); }
+  .hp-hero-copy .btn { margin-top: 18px; }
+  .hp-checks-row { gap: 6px 22px; margin-top: 16px !important; }
+}
+@media (max-width: 359px) {
+  .hp-hero-copy .btn-lg { padding: 11px 22px; font-size: 18px; }
+}

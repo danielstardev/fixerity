@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 150" preserveAspectRatio="none">
+<defs><linearGradient id="a" x2="1" y2=".2"><stop stop-color="#f9aa08"/><stop offset=".45" stop-color="#fff1c4"/><stop offset="1" stop-color="#ffd36b"/></linearGradient><linearGradient id="b" x2="1" y2=".9"><stop stop-color="#bc7900"/><stop offset=".2" stop-color="#ffc13c"/><stop offset=".55" stop-color="#ffe7a4"/><stop offset=".85" stop-color="#ffbb25"/><stop offset="1" stop-color="#c58300"/></linearGradient><linearGradient id="c" x2="1" y2=".1"><stop stop-color="#fff1c8"/><stop offset=".5" stop-color="#fbc655"/><stop offset="1" stop-color="#fff7e5"/></linearGradient></defs>
+<path d="M0 70C330 5 420 165 740 75S1115 95 1420 106 1770 74 1920 38V150H0Z" fill="url(#a)"/>
+<path d="M0 108C275 22 440 143 720 90S1050 135 1320 135 1750 72 1920 59V150H0Z" fill="url(#b)" stroke="#fff6da" stroke-width="2"/>
+<path d="M0 131C300 70 450 154 790 113S1140 168 1450 130 1770 115 1920 91V150H0Z" fill="url(#c)" opacity=".82"/>
+<path d="M0 70C330 5 420 165 740 75S1115 95 1420 106 1770 74 1920 38" fill="none" stroke="#fff" stroke-width="2" opacity=".95"/>
+</svg>

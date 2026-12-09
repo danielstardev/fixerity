@@ -1,0 +1,218 @@
+/* Tradesperson frame and main dashboard (design/Fixerity_Tradesperson_Dashboard_Final, approved 1672 x 941).
+   Everything here is scoped to ".dash.is-fx", which only the tradesperson's pages carry: the customer's and
+   Operations' pages are untouched. Text, numbers, rules and status come from live data; the pictures are the
+   kit's banner photo and blueprint and the site's own gold robot. Line icons, no 3D icons, in this area. */
+.dash.is-fx { --fx-ink: #17130a; --fx-gold-dark: #ad6500; --fx-line: #e7d9c1; --fx-green: #278319; --fx-gold-btn: linear-gradient(125deg, #ffc126, #ffb000);
+  background: linear-gradient(90deg, #18130c 236px, #fffdfa 236px); color: var(--fx-ink); font-size: 16px; line-height: 1.35; }
+.fx-icon { flex: none; display: block; }
+
+/* ---- sidebar ---- */
+.dash.is-fx .dash-side { height: 100vh; padding: 18px 14px 16px; gap: 0; background: linear-gradient(115deg, #18140d, #130f0a); }
+.dash.is-fx .dash-brand { margin-bottom: 30px; padding: 0 8px; }
+.dash.is-fx .dash-brand .brand-mark { gap: 9px; }
+.dash.is-fx .dash-brand .brand-badge { width: 46px; height: 46px; }
+.dash.is-fx .dash-brand .brand-name { font-size: 31px; font-weight: 700; letter-spacing: -0.04em; }
+.dash.is-fx .dash-role { display: none; }
+.dash.is-fx .dash-nav { gap: 6px; }
+.dash.is-fx .dash-nav a { gap: 19px; min-height: 54px; padding: 0 20px; border-radius: 11px; color: #fff; font-size: 18px; font-weight: 400; }
+.dash.is-fx .dash-nav a:hover { background: #ffffff12; }
+.dash.is-fx .dash-nav a.active { background: var(--fx-gold-btn); color: #15110b; font-weight: 600; box-shadow: none; }
+.dash.is-fx .dash-side-foot { margin-top: auto; }
+
+/* ---- top bar: page title, demo note, notifications, account ---- */
+.dash.is-fx .dash-top { justify-content: flex-start; gap: 22px; min-height: 58px; padding: 9px 24px 9px 28px; border-bottom: 1px solid #f7c76e; }
+.dash.is-fx .dash-top-brand { display: none; }
+.fx-top-title { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
+.fx-demo { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 16px; border-radius: 100px; background: #ffedc6; font-size: 14px; }
+.fx-demo .fx-icon { color: #a76c05; }
+.dash.is-fx .dash-bell { margin-left: auto; width: 42px; height: 42px; border-radius: 10px; color: #c37a00; }
+.dash.is-fx .dash-bell b { background: #ffb510; color: #17110a; }
+.dash.is-fx .dash-user { gap: 12px; font-size: 18px; font-weight: 650; white-space: nowrap; }
+.dash.is-fx .dash-avatar { width: 41px; height: 41px; background: var(--fx-gold-btn); color: #17110a; }
+
+/* ---- welcome banner: ivory base, blueprint at the far left, the photo with its curved edge on the right.
+   It sits below the top bar and never crosses into it. ---- */
+.fx-welcome { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; height: clamp(200px, 14.1vw, 290px); margin: 17px 28px 0; border-radius: 15px; background: radial-gradient(ellipse at 10% 55%, #fffcf7, #faf0dd 90%); }
+.fx-welcome::before { content: ''; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 23%; background: url('/dash/fx/blueprint.svg') left center / auto 100% no-repeat; opacity: 0.85; }
+/* the photo keeps its own proportions (1438 x 415): it fills the banner's height and is never stretched */
+.dash.is-fx .fx-banner-photo { position: absolute; right: 0; top: 0; z-index: -1; width: auto; height: 100%; max-width: none; pointer-events: none; }
+.fx-welcome-copy { position: relative; z-index: 1; width: 52%; padding-left: 7.7%; }
+.fx-eyebrow { margin: 0 0 14px; padding-left: 28px; font-size: clamp(13px, 0.96vw, 16px); font-weight: 650; letter-spacing: 0.115em; text-transform: uppercase; color: var(--fx-gold-dark); }
+.fx-welcome h1 { margin: 0 0 10px; font-size: clamp(26px, 2.65vw, 46px); font-weight: 750; line-height: 1.05; letter-spacing: -0.037em; white-space: nowrap; color: var(--fx-ink); }
+.fx-welcome h1 span { color: var(--fx-gold-dark); }
+.fx-welcome-copy > p:last-child { margin: 0; font-size: clamp(14px, 1.1vw, 19px); line-height: 1.35; }
+
+/* ---- content ---- */
+.fx-body { display: grid; gap: 16px; padding: 16px 28px 28px; }
+.fx-body a { color: inherit; text-decoration: none; }
+.fx-body :is(a, button):focus-visible { outline: 2px solid #c77c00; outline-offset: 3px; }
+.fx-body > .error { margin: 0; }
+.fx-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fx-metric { min-width: 0; display: grid; grid-template-columns: 65px minmax(0, 1fr) 18px; align-items: center; gap: 20px; min-height: 80px; padding: 10px 25px; border: 1px solid var(--fx-line); border-radius: 15px; background: linear-gradient(110deg, #fffaf0, #fbf7ed); }
+.fx-metric > .fx-icon:first-child { width: 50px; height: 50px; color: #c17a00; }
+.fx-metric > .fx-icon:last-child { width: 18px; height: 18px; color: #86500b; }
+.fx-metric strong { display: block; font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -0.03em; }
+.fx-metric span { font-size: 17px; }
+.fx-panels { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 6px; }
+.fx-card { min-width: 0; padding: 16px 22px; border: 1px solid var(--fx-line); border-radius: 15px; background: linear-gradient(150deg, #fdfaf4, #faf8f3); }
+.fx-card h2 { margin: 0 0 10px; font-size: 24px; font-weight: 750; line-height: 1.15; letter-spacing: -0.035em; }
+.fx-right { display: grid; gap: 16px; min-width: 0; }
+
+/* agent card */
+.fx-agent { padding: 12px 20px 15px; }
+.fx-agent-intro { display: grid; grid-template-columns: minmax(128px, 27%) minmax(0, 1fr); gap: 12px; align-items: center; min-height: 150px; }
+.dash.is-fx .fx-robot { display: block; width: 100%; height: auto; max-height: 172px; object-fit: contain; }
+.fx-agent-intro h2 { margin: 0 0 8px; font-size: 29px; }
+.fx-agent-intro p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.45; }
+.fx-status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 100px; background: #d8f0c9; color: #163d0b; font-size: 15px; font-weight: 650; }
+.fx-status::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #258822; }
+.fx-status[data-tone='wait'] { background: #fff0c9; color: #6b4a00; }
+.fx-status[data-tone='wait']::before { background: #e0a100; }
+.fx-status[data-tone='off'] { background: #fdecec; color: #7b1f1f; }
+.fx-status[data-tone='off']::before { background: #c0392b; }
+/* the three shortcuts (each opens over the dashboard); the first is the one whose content is shown below */
+.fx-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; max-width: 82%; margin: 12px 0 9px; }
+.fx-tabs button { position: relative; min-height: 38px; padding: 4px 8px; border: 1px solid #f6e7c1; border-radius: 8px; background: #fcf5e3; color: var(--fx-ink); font-size: 15px; font-weight: 600; }
+.fx-tabs button.is-current { border-color: #ffc038; background: var(--fx-gold-btn); }
+.fx-tabs button:hover { border-color: #e6a931; }
+.fx-train { padding-top: 10px; border-top: 1px solid #f6aa00; }
+.fx-train h3 { margin: 0 0 3px; font-size: 21px; letter-spacing: -0.025em; }
+.fx-train > p { margin: 0; font-size: 15px; }
+
+/* the training conversation (the shared chat component, in this card's look) */
+.dash.is-fx .fx-train .chat.is-embedded .chat-log { height: auto; min-height: 96px; max-height: clamp(170px, 26vh, 300px); gap: 13px; margin-top: 10px; padding: 4px 0 14px; border: 0; border-radius: 0; background: transparent; font-size: 14.5px; overscroll-behavior: contain; }
+.dash.is-fx .fx-train .chat-row { align-self: flex-start; align-items: center; gap: 10px; max-width: 88%; }
+.dash.is-fx .fx-train .chat-row-user { flex-direction: row-reverse; }
+.dash.is-fx .fx-train .chat-bubble { padding: 9px 16px; border: 1px solid #eeeae5; border-radius: 11px; background: #f1efec; color: var(--fx-ink); }
+.dash.is-fx .fx-train .chat-row-agent .chat-bubble { border-color: #fcf0d4; background: #fff2d1; }
+.dash.is-fx .fx-train .chat-avatar { width: 44px; height: 44px; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.dash.is-fx .fx-train .chat-avatar.is-bot img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; }
+.dash.is-fx .fx-train .chat-avatar.is-user { width: 34px; height: 34px; margin-inline: 5px; border-radius: 50%; background: var(--fx-gold-btn); color: #17110a; font-size: 15px; font-weight: 700; }
+.dash.is-fx .fx-train .chat-compose { gap: 13px; align-items: stretch; margin-top: 0; }
+.dash.is-fx .fx-train .chat-compose textarea { height: 44px; min-height: 44px; padding: 10px 16px; border: 1px solid #dfd1bc; border-radius: 9px; font-size: 15px; }
+.dash.is-fx .fx-train .chat-mic { width: 46px; height: 44px; border: 1px solid #e3d4bd; border-radius: 10px; background: #fffdf8; color: #9a5b00; }
+.dash.is-fx .fx-train .chat-mic.is-on { background: #ffb510; color: #17110a; }
+.dash.is-fx .fx-train .chat-send { height: 44px; padding: 0 16px; border: 1px solid #ffb300; border-radius: 10px; background: var(--fx-gold-btn); color: #17110a; font-size: 15px; font-weight: 650; }
+.dash.is-fx .fx-train .chat-chip { border-color: #e6a931; }
+
+/* rules */
+.fx-rules { display: grid; gap: 0; margin: 5px 0 0; }
+.fx-rule { display: grid; grid-template-columns: 26px minmax(105px, 1fr) minmax(0, 2.2fr) 23px; gap: 13px; align-items: center; min-height: 34px; padding: 5px 0; border-top: 1px solid #e9e0d2; font-size: 14.5px; }
+.fx-rule:first-child { border-top: 0; }
+.fx-rule > .fx-icon:first-child { color: var(--fx-gold-dark); }
+.fx-rule > .fx-icon:last-child { justify-self: end; color: var(--fx-green); }
+.fx-rule dt { font-weight: 700; }
+.fx-rule dd { margin: 0; overflow-wrap: anywhere; }
+.fx-rule.is-updated { animation: fx-flash 1000ms ease; }
+@keyframes fx-flash { 0%, 60% { background: #fff0c9; } 100% { background: transparent; } }
+.fx-rules-foot { display: grid; justify-items: start; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e9e0d2; }
+.fx-rules-foot p { margin: 0; font-size: 14px; color: #5c5440; }
+.fx-card .muted { margin: 4px 0; font-size: 14px; }
+
+/* what else the agent knows: one tile per note it has taken */
+.fx-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fx-card-header h2 { margin-bottom: 12px; }
+.fx-card-header > span { font-size: 16px; white-space: nowrap; }
+.fx-knowledge { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 10px 0 0; padding: 0; }
+.fx-knowledge li { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--fx-line); border-radius: 10px; background: linear-gradient(140deg, #fff9e8, #fcf7eb); }
+.fx-knowledge li > .fx-icon:first-child { color: #c17a00; }
+.fx-knowledge li > .fx-icon:last-of-type { color: var(--fx-green); }
+.fx-knowledge b { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.fx-knowledge small { grid-column: 1 / -1; font-size: 14px; line-height: 1.35; color: #3d3626; overflow-wrap: anywhere; }
+.fx-knowledge li.is-new { animation: fx-flash 1200ms ease; }
+
+/* ---- structure by width ---- */
+@media (min-width: 1800px) {
+  .fx-body { gap: 20px; padding: 20px 32px 32px; }
+  .fx-welcome { margin: 22px 32px 0; }
+  .fx-card { padding: 20px 24px; }
+  .fx-metric { min-height: 86px; }
+}
+@media (max-width: 1250px) {
+  .dash.is-fx .dash-nav a { gap: 13px; padding: 0 12px; }
+  .dash.is-fx .dash-brand .brand-name { font-size: 26px; }
+  .dash.is-fx .dash-brand .brand-badge { width: 40px; height: 40px; }
+  .dash.is-fx .dash-top { gap: 12px; padding-inline: 20px; }
+  .dash.is-fx .dash-user { font-size: 16px; }
+  .fx-welcome { margin: 16px 20px 0; }
+  .fx-welcome-copy { width: 46%; padding-left: 5%; }
+  /* the banner is narrow for its height here: the photo keeps its curved edge and the man, and gives up part of the house on the right */
+  .dash.is-fx .fx-banner-photo { max-width: 58%; object-fit: cover; object-position: left center; }
+  .fx-eyebrow { padding-left: 0; }
+  .fx-body { padding: 16px 20px 24px; }
+  .fx-metric { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 10px; padding: 10px 14px; }
+  .fx-metric > .fx-icon:first-child { width: 36px; height: 36px; }
+  .fx-metric strong { font-size: 25px; }
+  .fx-metric span { font-size: 15px; }
+  .fx-panels { grid-template-columns: minmax(0, 1fr); }
+  .fx-agent-intro { grid-template-columns: 170px minmax(0, 1fr); }
+}
+/* the sidebar becomes the frame's existing drawer (opened from the top bar) */
+@media (max-width: 900px) {
+  .dash.is-fx { background: #fffdfa; }
+  .dash.is-fx .dash-top { flex-wrap: wrap; gap: 8px; padding: 8px 14px; }
+  .dash.is-fx .dash-burger { background: transparent; }
+  .fx-top-title { font-size: 18px; }
+  .fx-demo { order: 9; width: 100%; justify-content: center; }
+  .dash.is-fx .dash-user { gap: 8px; }
+  .fx-welcome { height: 200px; margin: 14px 14px 0; }
+  .fx-welcome-copy { width: 48%; padding-left: 5%; }
+  .fx-welcome h1 { white-space: normal; font-size: clamp(26px, 4vw, 32px); }
+  .fx-welcome-copy > p:last-child { max-width: 90%; font-size: 15px; }
+  .fx-body { gap: 12px; padding: 14px; }
+  .fx-metrics { gap: 8px; }
+  .fx-metric { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 12px; }
+  .fx-metric > .fx-icon:last-child { display: none; }
+  .fx-metric strong { font-size: 24px; }
+  .fx-panels, .fx-right { gap: 12px; }
+  .fx-knowledge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* phones: the welcome text stands above the photo, never over it */
+@media (max-width: 520px) {
+  .dash.is-fx .dash-user { font-size: 0; gap: 0; }
+  .dash.is-fx .dash-avatar { font-size: 16px; }
+  .fx-welcome { flex-direction: column; align-items: stretch; height: auto; margin: 10px 10px 0; }
+  .fx-welcome-copy { width: 100%; padding: 20px 18px 14px; }
+  .fx-eyebrow { margin-bottom: 8px; font-size: 13px; letter-spacing: 0.09em; }
+  .fx-welcome h1 { font-size: 29px; }
+  .fx-welcome-copy > p:last-child { max-width: 100%; }
+  .dash.is-fx .fx-banner-photo { order: 2; position: relative; right: auto; top: auto; display: block; width: 100%; max-width: none; height: clamp(150px, 46vw, 220px); object-fit: cover; object-position: 38% top; }
+  .fx-welcome::before { width: 50%; opacity: 0.35; }
+  .fx-body { padding: 10px; }
+  .fx-metric { min-height: 96px; padding: 10px; }
+  .fx-metric > .fx-icon:first-child { width: 28px; height: 28px; }
+  .fx-metric strong { font-size: 20px; }
+  .fx-metric span { font-size: 13.5px; line-height: 1.2; }
+  .fx-card { padding: 14px 12px; }
+  .fx-card h2 { font-size: 20px; }
+  .fx-agent-intro { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .fx-agent-intro h2 { font-size: 21px; }
+  .fx-agent-intro p { font-size: 14px; }
+  .fx-status { padding: 5px 9px; font-size: 13px; }
+  .fx-tabs { max-width: none; gap: 5px; }
+  .fx-tabs button { min-height: 44px; font-size: 13.5px; }
+  .dash.is-fx .fx-train .chat-row { max-width: 100%; align-items: flex-start; gap: 6px; }
+  .dash.is-fx .fx-train .chat-avatar { width: 34px; height: 34px; }
+  .dash.is-fx .fx-train .chat-avatar.is-user { width: 30px; height: 30px; margin-inline: 2px; }
+  .dash.is-fx .fx-train .chat-compose { flex-wrap: nowrap; gap: 6px; }
+  .dash.is-fx .fx-train .chat-compose textarea { flex-basis: auto; padding: 10px; }
+  .dash.is-fx .fx-train .chat-send { padding: 0 12px; }
+  .fx-rule { grid-template-columns: 22px minmax(84px, 0.95fr) minmax(0, 1.7fr) 20px; gap: 8px; font-size: 14px; }
+  .fx-knowledge { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 359px) {
+  .fx-metrics { grid-template-columns: minmax(0, 1fr); }
+  .fx-metric { min-height: 0; grid-template-columns: 30px minmax(0, 1fr); }
+}
+
+/* ---- motion: one short entrance; the page is usable throughout and nothing is left hidden ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fx-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .fx-welcome-copy { animation: fx-in 280ms ease-out both; }
+  .fx-metric { animation: fx-in 350ms ease-out both; transition: border-color 160ms ease; }
+  .fx-metric:nth-child(2) { animation-delay: 45ms; }
+  .fx-metric:nth-child(3) { animation-delay: 90ms; }
+  .fx-metric:hover { border-color: #e6a931; }
+  .fx-card { animation: fx-in 220ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .dash.is-fx * { animation: none !important; transition: none !important; } }

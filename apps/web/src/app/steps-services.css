@@ -1,0 +1,238 @@
+/* "3 Simple Steps" + trust strip and "Popular Home Services": design/Fixerity_Steps_Services_Wind.
+   Warm ivory #FFF8ED, black #141414, gold #F5AA00. Text is live HTML; photos, foliage and wave are decoration. */
+.ss-sec { position: relative; color: #141414; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.ss-sec * { box-sizing: border-box; }
+.ss-sec img { max-width: none; }
+/* on the page's shared content rail */
+.ss-inner { position: relative; z-index: 1; width: 100%; max-width: calc(var(--lp-max, 1440px) + 2 * var(--lp-gutter, 24px)); margin-inline: auto; padding-inline: var(--lp-gutter, 24px); }
+/* the top space is the room the tree's crown needs above the heading, no more */
+.ss-steps { padding: clamp(96px, 8.4vw, 120px) 0 8px; }
+.ss-services { padding: var(--lp-section-space, 46px) 0 0; scroll-margin-top: 12px; }
+
+/* ---- headings ---- */
+.ss-eyebrow { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 14px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #141414; }
+.ss-eyebrow::before, .ss-eyebrow::after, .ss-title-lined::before, .ss-title-lined::after { content: ''; flex: none; width: clamp(28px, 6vw, 86px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #f5aa00); }
+.ss-eyebrow::after, .ss-title-lined::after { transform: scaleX(-1); }
+.ss-title { margin-top: 8px !important; text-align: center; font-size: var(--lp-h2, clamp(26px, 2.8vw, 44px)); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; color: #141414; text-wrap: balance; }
+.ss-title span span, .ss-title > span:not(.ss-title-text) { color: #f5aa00; }
+.ss-title-lined { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 28px); margin-top: 0 !important; }
+.ss-sub { margin-top: 8px !important; text-align: center; font-size: var(--lp-body, 17px); line-height: 1.35; color: #2a2618; }
+
+/* ---- decoration (never interactive, never over the text) ---- */
+/* not clipped: the foliage reaches up past the top of the section (the page itself clips sideways) */
+.ss-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+/* soft wave behind the cards and the trust strip; it fades out at both ends, so it is not a boundary */
+/* placed from the foot of the section, where the cards and the trust strip are, whatever the heading's height */
+.ss-wave { position: absolute; left: 0; right: 0; bottom: clamp(60px, 7vw, 120px); height: clamp(96px, 13vw, 200px); opacity: 0.5; background: url('/gold/steps/wave.svg') center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 22%, rgba(0, 0, 0, 0.35) 50%, #000 78%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 22%, rgba(0, 0, 0, 0.35) 50%, #000 78%, #000 100%); }
+
+/* ---- tree (design/Fixerity_Steps_Services_Wind_V4): still wood, 256 leaves on their own stems ----
+   The tree keeps its 1780 x 883 shape and is sized and placed as one piece: --W is its width, --X / --Y
+   its corner. It sits up and to the left so the branches and leaves stay above the heading, and it moves
+   further left as the window narrows, so the trunk stands in the page margin and never behind a card.
+   The layer is clipped to the section; its top and bottom edges fade instead of ending in a straight cut. */
+.fx-tree { --W: clamp(640px, 62vw, 860px); --X: clamp(-90px, calc(-150px + 6vw), -40px); --Y: calc(var(--W) * -0.1);
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 44px, #000 calc(100% - 110px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 44px, #000 calc(100% - 110px), transparent 100%); }
+.fx-crown { position: absolute; top: var(--Y); left: var(--X); width: var(--W); aspect-ratio: 1780 / 883; isolation: isolate; }
+/* the picture's own trunk stops at 60 % of its height ... */
+.fx-wood { object-fit: contain; clip-path: inset(0 0 40% 0); }
+/* ... and from there the same trunk (its lower part, as a separate crop) runs on to the foot of the section */
+.fx-tree::after { content: ''; position: absolute; left: var(--X); top: calc(var(--Y) + var(--W) * 883 / 1780 * 0.6); bottom: 0; width: calc(var(--W) * 0.16); background: url('/gold/steps/foliage/gnarled-trunk.png') left top / 100% 100% no-repeat; }
+.fx-leaf, .fx-fall { position: absolute; display: block; transform-origin: 50% 5%; transform: translateX(-50%) rotate(var(--a)); }
+.fx-leaf img, .fx-fall img { display: block; width: 100%; height: auto; }
+.fx-leaf.detached { visibility: hidden; }
+.fx-fall { z-index: 2; }
+@keyframes fx-flutter {
+  0%, 100% { transform: translateX(-50%) rotate(calc(var(--a) - var(--amp))) scaleX(0.86); }
+  50% { transform: translateX(-50%) rotate(calc(var(--a) + var(--amp))) scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-leaf { animation: fx-flutter var(--t) ease-in-out var(--d) infinite; }
+  .fx-tree.paused .fx-leaf { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-fall { display: none; }
+}
+
+/* ---- the three step cards ---- */
+.ss-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 46px; margin-top: 34px !important; }
+.ss-card { position: relative; min-height: 196px; padding: 24px 22px 22px 26px; border: 1px solid #fbefd2; border-radius: 22px; background: linear-gradient(140deg, #fffefb 0%, #fffaf0 60%, #fff5e0 100%); box-shadow: 0 10px 28px rgba(156, 105, 0, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
+/* Double arrowhead between two cards. The two heads are separate paths: on a loop the first lights up,
+   then the second, both hold, and both fade while drifting right; the second pair runs a beat after the
+   first pair, so the motion travels from step 1 to step 3. Without motion they are simply shown. */
+.ss-chev { position: absolute; left: -37px; top: 50%; width: 28px; height: 28px; margin-top: -14px; overflow: visible; fill: none; stroke: #eca000; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ss-chev { 0%, 8% { opacity: 0.12; transform: translateX(-4px); } 28%, 62% { opacity: 1; transform: none; } 88%, 100% { opacity: 0.12; transform: translateX(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ss-chev path { animation: ss-chev 1.8s ease-in-out var(--chev, 0ms) infinite both; }
+  .ss-chev path + path { animation-delay: calc(var(--chev, 0ms) + 240ms); }
+}
+/* photo in the right half, dissolving into the ivory card towards the text */
+.ss-card-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; overflow: hidden; border-radius: 0 21px 21px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, 0.45) 26%, #000 52%);
+  mask-image: linear-gradient(90deg, transparent 4%, rgba(0, 0, 0, 0.45) 26%, #000 52%); }
+.ss-card-photo img { object-fit: cover; object-position: 50% 50%; }
+.ss-num { position: absolute; top: -13px; left: 16px; display: grid; place-items: center; width: 46px; height: 42px; border-radius: 9px 12px 9px 12px; background: linear-gradient(160deg, #ffc233, #f5a400); box-shadow: 0 6px 12px rgba(214, 150, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55); transform: skewX(-9deg); }
+.ss-num b { transform: skewX(9deg); font-size: 22px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 1px 1px rgba(150, 95, 0, 0.35); }
+.ss-card-body { position: relative; max-width: 51%; }
+.ss-card-icon { display: block; width: 40px; height: 40px; margin: -6px 0 8px 58px; }
+.ss-card h3 { font-size: 23px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; color: #141414; }
+.ss-card p { margin-top: 8px !important; font-size: 15px; line-height: 1.35; color: #2f2a1e; }
+
+/* ---- trust strip ---- */
+.ss-trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 24px 24px 0 !important; padding: 15px 10px !important; border: 1px solid #fbefd2; border-radius: 30px; background: linear-gradient(180deg, #fffefb, #fff7e6); box-shadow: 0 8px 22px rgba(156, 105, 0, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
+.ss-trust li { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 12px; font-size: 16px; font-weight: 600; line-height: 1.2; color: #141414; }
+.ss-trust li + li { border-left: 1px solid #f3dfae; }
+.ss-trust img { flex: none; width: 24px; height: 24px; }
+
+/* ---- services: remodeling feature (two rows) beside six columns of tiles ---- */
+.ss-svc { display: grid; grid-template-columns: minmax(0, 3.6fr) repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 26px !important; }
+.ss-feature { position: relative; grid-row: span 2; min-height: 236px; overflow: hidden; border-radius: 22px; background: #2a2010; box-shadow: 0 10px 26px rgba(120, 84, 0, 0.16); color: #fff; }
+.ss-feature img { object-fit: cover; object-position: 72% 64%; }
+.ss-feature::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 16, 4, 0.9) 0%, rgba(22, 16, 4, 0.7) 34%, rgba(22, 16, 4, 0.18) 62%, transparent 78%); }
+.ss-feature-copy { position: absolute; z-index: 1; left: 24px; top: 50%; transform: translateY(-50%); width: min(46%, 220px); }
+.ss-feature h3 { font-size: clamp(22px, 2.1vw, 29px); font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; color: #fff; }
+.ss-feature p { margin-top: 10px !important; font-size: 15px; line-height: 1.35; color: #f6efe0; }
+
+.ss-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 112px; padding: 12px 6px; border: 1px solid #fbefd2; border-radius: 18px; background: linear-gradient(160deg, #fffefb, #fff7e8); box-shadow: 0 6px 16px rgba(156, 105, 0, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.9); text-align: center; font-size: 14.5px; font-weight: 600; line-height: 1.15; color: #141414; }
+.ss-tile img { flex: none; width: 36px; height: 36px; }
+.ss-tile-slot { display: flex; }
+.ss-more { width: 100%; font-family: inherit; cursor: pointer; border: 1.5px solid #f7cf6b; background: linear-gradient(160deg, #fffaf0, #fff0cc); transition: translate 200ms var(--ease), box-shadow 200ms ease-out, background-color 200ms ease-out; }
+.ss-more[aria-expanded='true'] { background: linear-gradient(160deg, #fff3d1, #ffe7a7); }
+.ss-more:focus-visible { outline: 3px solid rgba(245, 170, 0, 0.65); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ss-more:hover { translate: 0 -3px; box-shadow: 0 10px 22px rgba(156, 105, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.9); }
+}
+.ss-more:active { translate: 0 0; scale: 0.98; }
+
+/* the categories that have no tile of their own */
+.ss-more-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 14px; padding: 14px 18px; border: 1px solid #fbefd2; border-radius: 18px; background: linear-gradient(180deg, #fffefb, #fff7e6); font-size: 15px; font-weight: 600; }
+.ss-more-panel[hidden] { display: none; }
+.ss-more-panel ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ss-more-panel li { padding: 7px 16px; border: 1px solid #f7cf6b; border-radius: 999px; background: #fff; font-size: 14.5px; font-weight: 600; }
+
+/* ---- narrower desktop: feature on its own row, six columns below ---- */
+@media (max-width: 1099px) {
+  .ss-cards { gap: 40px; }
+  .ss-card h3 { font-size: 20px; }
+  .ss-trust { margin-inline: 0 !important; }
+  .ss-trust li { font-size: 15px; gap: 10px; padding-inline: 8px; }
+  .ss-svc { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ss-feature { grid-column: 1 / -1; grid-row: auto; min-height: 210px; }
+  /* a wide, low banner: the photo keeps to the right part so it is not blown up, the left is the dark panel */
+  .ss-feature img { left: auto !important; width: 62% !important; object-position: 50% 56%; }
+  .ss-feature::after { background: linear-gradient(90deg, #1c1508 0%, #1c1508 38%, rgba(28, 21, 8, 0.6) 52%, rgba(28, 21, 8, 0.12) 70%, transparent 82%); }
+  .ss-feature-copy { left: 26px; }
+}
+
+/* ---- tablet: steps wrap, four service columns ---- */
+@media (max-width: 899px) {
+  .fx-tree { --W: 640px; --X: -75px; }
+  .fx-tree::after { display: none; }
+  /* two steps, then the third across the full row (its photo keeps to the right half) */
+  .ss-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
+  .ss-card:last-child { grid-column: 1 / -1; }
+  .ss-card:last-child .ss-card-photo { width: 44%; }
+  .ss-chev { display: none; }
+  .ss-card h3 { font-size: 21px; }
+  .ss-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; border-radius: 24px; }
+  .ss-trust li { justify-content: flex-start; padding-inline: 18px; }
+  .ss-trust li:nth-child(odd) { border-left: 0; }
+  .ss-svc { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---- phones: steps stacked, trust 2 x 2, feature full width, three service columns ---- */
+@media (max-width: 599px) {
+  .ss-steps { padding-top: 104px; }
+  .fx-tree { --W: 430px; --X: -50px; }
+  /* the foliage keeps to a strip above the heading; the wave stays, fainter, behind the cards */
+  .ss-wave { opacity: 0.32; }
+  .ss-eyebrow { font-size: 12.5px; gap: 12px; }
+  .ss-cards { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 30px !important; }
+  .ss-card:last-child { grid-column: auto; }
+  .ss-card:last-child .ss-card-photo { width: 52%; }
+  .ss-card { min-height: 176px; padding: 24px 16px 18px 20px; }
+  .ss-trust { padding: 12px 6px !important; margin-top: 22px !important; }
+  .ss-trust li { padding-inline: 10px; font-size: 14px; gap: 9px; }
+  .ss-title-lined::before, .ss-title-lined::after { display: none; }
+  .ss-svc { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ss-feature { min-height: 190px; border-radius: 18px; }
+  .ss-feature img { left: 0 !important; width: 100% !important; object-position: 72% 60%; }
+  .ss-feature::after { background: linear-gradient(90deg, rgba(22, 16, 4, 0.9) 0%, rgba(22, 16, 4, 0.7) 36%, rgba(22, 16, 4, 0.18) 64%, transparent 80%); }
+  .ss-feature-copy { left: 18px; width: 52%; }
+  .ss-tile { min-height: 100px; padding: 10px 4px; font-size: 13.5px; border-radius: 16px; }
+}
+@media (max-width: 359px) {
+  .ss-card h3 { font-size: 19px; }
+  .ss-card-icon { margin-left: 54px; }
+  .ss-trust li { font-size: 13px; padding-inline: 6px; }
+  .ss-tile { font-size: 12.5px; }
+}
+
+/* ============================== entrance (once per section) ==============================
+   --d is each piece's start time (set inline); opacity and transform only, so nothing shifts. */
+@keyframes ss-fade { from { opacity: 0; } }
+@keyframes ss-rise { from { transform: translateY(var(--rise, 12px)); } }
+/* fallback when the script never arrives: everything simply appears */
+@keyframes ss-late { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ss-sec[data-anim]:not(.is-in) [data-e] { opacity: 0; }
+  .ss-sec[data-anim='wait'] [data-e] { animation: ss-late 1ms linear 4s both; }
+  .ss-sec.is-in:not(.is-instant) [data-e] { animation: ss-fade var(--t, 450ms) ease-out var(--d, 0ms) backwards, ss-rise var(--t, 450ms) var(--ease) var(--d, 0ms) backwards; }
+  .ss-sec [data-e='head'] { --t: 450ms; --rise: 12px; }
+  .ss-sec [data-e='card'] { --t: 550ms; --rise: 18px; }
+  .ss-sec [data-e='trust'] { --t: 420ms; --rise: 8px; }
+  .ss-sec [data-e='tile'] { --t: 460ms; --rise: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-sec *, .ss-sec *::before, .ss-sec *::after { animation: none !important; transition: none !important; }
+  .ss-more:hover, .ss-more:active { translate: none; scale: none; }
+}
+
+/* ============================== hero scene: tree + house, behind the left of the hero ==============================
+   One fixed picture: the house with the tree above it, drawn on a 760 x 748 design grid. It is only ever
+   scaled as a whole: --L is the scene's width on screen, and every size and position inside it is the
+   design value times L / 760, so tree and house keep the same arrangement and shape at every window size
+   and zoom level.
+   The header and the hero content keep their normal centred place and lie OVER the scene (owner request,
+   2026-12-04). So that the text stays readable there, the hero text sits on a frosted-glass card and
+   the header on a matching glass bar; the scene shows around and, blurred, through them. Below 1480 px the scene is not shown
+   and the tree stays by the steps. */
+.hs { display: none; }
+/* Owner request, 2026-12-07: the scene is shown at the top of the page at every window size and zoom level
+   (it used to appear only from 1480 px, with the tree moving down to the steps below that). The block below
+   therefore applies always; --L simply follows the window width. */
+@media (min-width: 0px) {
+  .hp-heroband { --L: clamp(300px, 46vw, 760px);
+    --scene-fade: linear-gradient(to right, #000 0, #000 calc(var(--L) * 600 / 760), transparent calc(var(--L) * 750 / 760));
+    --glass: linear-gradient(120deg, rgba(255, 252, 243, 0.86), rgba(255, 248, 232, 0.74)); }
+  .hs { display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  /* house: 1180 x 664 on the grid, 14 down; the box has the picture's own shape, so it is never cropped or stretched */
+  .hs-house { position: absolute; left: 0; top: calc(var(--L) * 14 / 760); width: calc(var(--L) * 1180 / 760); aspect-ratio: 1672 / 941;
+    -webkit-mask-image: var(--scene-fade), linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--scene-fade), linear-gradient(to bottom, transparent 0, #000 16%, #000 78%, transparent 100%);
+    mask-composite: intersect; }
+  .hs .hs-house img { display: block; width: 100% !important; height: 100% !important; max-width: none !important; }
+  /* tree: 780 wide on the grid, at the top-left corner; its layer ends with the house so the trunk does too */
+  .fx-tree.is-hero { --W: calc(var(--L) * 780 / 760); --X: calc(var(--L) * -20 / 760); inset: 0 0 auto 0; height: calc(var(--L) * 690 / 760);
+    -webkit-mask-image: var(--scene-fade), linear-gradient(to bottom, #000 0, #000 76%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--scene-fade), linear-gradient(to bottom, #000 0, #000 76%, transparent 100%);
+    mask-composite: intersect; }
+  /* frosted glass behind the hero text and the header, which lie over the scene */
+  .hp .hp-heroband .hp-hero-copy { width: fit-content; max-width: 100%; }
+  .hp .hp-heroband .hp-hero-copy::before { content: ''; position: absolute; inset: clamp(-30px, -2vw, -12px) clamp(-36px, -2.4vw, -10px); z-index: -1; border-radius: 30px; background: var(--glass); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: 0 14px 40px rgba(120, 84, 0, 0.12); }
+  .hp .hp-heroband .site-header { padding: 8px 8px 0; }
+  .hp .hp-heroband .site-header-inner { padding-inline: calc(var(--lp-gutter) - 8px); }
+  .hp .hp-heroband .site-header-inner { border-radius: 20px; background: var(--glass); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: 0 8px 26px rgba(120, 84, 0, 0.1); }
+  /* the band is at least as tall as the scene */
+  .hp .hp-heroband .hp-hero { min-height: calc(var(--L) * 748 / 760 - 64px); }
+
+  /* the tree has moved up: the steps section goes back to its normal top spacing */
+  .ss-decor .fx-tree { display: none; }
+  .hp .ss-steps { padding-top: var(--lp-section-space, 70px); }
+}

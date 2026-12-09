@@ -1,0 +1,574 @@
+    FIXERITY — CLAUDE CODE IMPLEMENTATION BRIEF
+    Core working MVP | Architecture v1.1 | Design intentionally deferred
+
+    ROLE AND EXECUTION DIRECTIVE
+    You are the lead full-stack engineer. Build the actual runnable Fixerity application in the current workspace, not merely a plan, screenshots, or pseudocode. Inspect existing files, git status, package manifests, and architecture documents first. Preserve existing working code; do not overwrite unrelated changes. If empty, scaffold the repository. Create a task checklist, implement in vertical slices, run tests after each slice, and continue until the acceptance scenario passes. Do not claim a test passed unless executed. Record blockers and decisions in docs/implementation-status.md. Never deploy or use live payment credentials without explicit approval.
+
+    1. PRODUCT GOAL AND SCOPE
+    Fixerity is a transaction clearinghouse for home services, not a directory or open bidding marketplace. Customer describes a job; Customer Agent (CA) structures it; Matching & Allocation Engine (MAE) ranks eligible shops; Yield Intelligence Agent (YIA) calculates pricing recommendations; Contract Generation Agent (CGA) creates one actionable proposal; customer confirms; Shop Agent or shop confirms; Activation Service authorizes payment and activates a job; Trust & Monitoring Agent (TMA) tracks completion, disputes and settlement. Shop Agent Service (SAS) manages shop rules. Agents are bounded, typed, deterministic where applicable, with explicit failure paths. Do not construct autonomous LLM conversations between agents. No arbitrary lead acceptance or direct booking before dual confirmation. Use customer/shop naming in code. Use Tradesperson in public UI if useful.
+
+    Phase 1 is a locally runnable, single-metro MVP for Plumbing, HVAC, Electrical and General. Functional plain UI first; no pink design, illustrations or animation required. Do not spend time styling. All UI must use real API data, persist changes across restarts, expose errors and loading states, and allow the full workflow without editing database rows manually. Seed fictional shops and accounts. Use fake payments by default and clearly label demo mode; support Stripe TEST mode separately. No real personal data.
+
+    2. ARCHITECTURE AND REPOSITORY
+    Proposed implementation choices (not mandated by v1.1): Next.js/React TypeScript frontend; Node.js TypeScript API (Fastify), Python 3.11 FastAPI CA/YIA; pnpm workspace. PostgreSQL 15 with PostGIS, Redis 7, Kafka 3.x (local single broker), S3-compatible local object storage. Docker Compose for dependencies and services. Maintain independent agent entrypoints and event contracts; use shared API/data layer and Kafka, never direct agent-to-agent calls. Shared domain package for schemas/enums; generate OpenAPI and typed frontend client. Flyway forward-only SQL migrations. Suggested layout:
+     apps/web; services/api; services/customer-agent; services/shop-agent; services/matching; services/yield; services/contract; services/activation; services/trust; services/worker; packages/contracts; packages/domain; packages/db; infra/compose; db/migrations; tests/e2e; docs.
+    Use a transactional outbox for DB writes + event publication and consumer inbox deduplication; partition lifecycle events by job ID. Use event IDs, correlation IDs, schema versions, UTC timestamps, retries with backoff for transient failures and dead-letter handling. Agents do not keep persistent local state. Use an injectable clock and deterministic fixtures. Provide health/readiness checks. Local dev authentication adapter with hashed passwords and signed short-lived JWTs, isolated from production; production adapter for Cognito as specified. Local mock geocoder and mail notifications permitted via interfaces, with explicit fixture addresses and failure behavior; production integration not silently simulated. Do not require AWS, Kubernetes, Datadog or paid API keys for local boot. Document production mapping (Kong/API Gateway, Cognito, EKS, Aurora, MSK, ElastiCache, S3, OpenSearch, Secrets Manager, Terraform/Helm, Datadog). Preserve boundaries for later deployment.
+
+    3. FUNCTIONAL ROUTES (minimal styling)
+    Public: /, /login (customer/shop selection), /register/customer, /register/shop, /forgot-password (local dev reset link via mail adapter). Customer: /customer/dashboard, /customer/requests/new, /customer/requests/[id] (clarify, progress, top three candidates), /customer/proposals/[id], /customer/jobs, /customer/jobs/[id], /customer/payments, /customer/settings. Shop: /shop/dashboard, /shop/onboarding, /shop/agent (services, pricing, availability, radius, urgency, confirmation rules, preview), /shop/proposals, /shop/jobs, /shop/jobs/[id], /shop/payments, /shop/performance. Ops: /ops/dashboard, /ops/queue, /ops/shops/[id], /ops/pricing, /ops/disputes/[id], /ops/supply-gaps. Access guards at UI AND API, not UI alone. Add navigation and clear empty/error/retry states. Display truthful server-driven stage progress via polling (SSE optional); no fake countdown. Proposal screen shows only current actionable proposal, alternatives read-only, decline advances candidate; no booking success until activation succeeds. Shop dashboard shows pending contract proposals, not unrestricted marketplace leads. Agent configuration is rules setup, not model retraining. Shop activation is concierge/Ops-only after validation.
+
+    4. CUSTOMER INTAKE (CA)
+    Accept raw description max 500 normalized characters, structured address/lat/lng, optional time window, budget ceiling integer cents, up to 3 owned media objects via presigned upload. Validate/geocode location, retry twice then 422. Max 3 concurrent intents per customer (429). Strip PII from classifier input, normalize abbreviations/whitespace, infer urgency unless explicitly selected. Categories HVAC/Plumbing/Electrical/General; controlled subtype taxonomy; LOW/MEDIUM/HIGH complexity with p50 estimated job value lookup. Output JSR with normalized narrative <=300 chars, category, subtype, tier, confidence, complexity, location, availability, estimate and version. Production model is DistilBERT fine-tuned with documented artifacts; if absent, implement explicit local deterministic keyword classifier with fixture confidence values, NOT a claim of trained model. Seed representative taxonomy and complexity lookup; document missing full 412 types/model/120k training records. Confidence <0.75 asks one highest-information-gain question at a time from a configured bank, at most 2 rounds; still low -> NEEDS_REVIEW, Ops queue, 15-minute delay message (estimate, not guarantee). Persist answers; only CA can produce/release JSR. Unknown/unsafe inputs cannot produce fabricated scope. Emergency safety guidance where appropriate, no guarantee of emergency dispatch. Emit intent.created / intent.review_needed / intent.cancelled. Support cancellation prior to matching and versioned constraint edits with invalidation of stale proposals.
+
+    5. SHOP ONBOARDING AND SAS
+    Register shop/business and link owner identity. Agent defaults inactive. Validate at least one allowed category, subtype allowlist or accept_all, service radius 1–80 km, base geographic point, base hourly rate >0 cents, min job value >=0, max >= min and <=250000 cents, recurring weekly calendar + override dates, timezone, preferred urgency tiers subset T1/T2/T3, nullable auto_accept_threshold [0,1], license numbers for electrical/plumbing, insurance expiry, Stripe Connect reference. Ops validates documents and payout account before setting active=true. No shop self-verification, self-edit of performance/utilization/flags/activation or shop ID. Initial performance 6.5/10, jobs completed 0, utilization 0. Redis projection TTL 30s, invalidate/rebuild on writes. Resolve future slots including existing active reservations, customer window, timezone/DST, override dates and sufficient duration. T1 now–24h, T2 24–48h, T3 48–72h; proximity score 1 at window start, 0 at end. Use half-open intervals to avoid overlap. Evaluate suspensions every 5 minutes: insurance expiring within 7 days, performance <5 for two consecutive jobs, 3+ unacknowledged jobs in 30 days, open dispute, invalid required license, missing payout account. Apply resolution conditions in source appendix. Never offer suspended or inactive shops. Recheck eligibility before activation.
+
+    6. MATCHING (MAE)
+    Apply hard filters in order: active/no suspension; category; subtype; distance within radius using PostGIS; urgency preferences; available slot; estimated job value in shop min/max. Read Redis with DB fallback. Score eligible shops on raw pre-YIA price (base rate times estimated hours), performance, availability proximity, distance. price=(max-price)/(max-min), equal prices 0.5; perf=score/10, floor 0.65 for <5 completed jobs; availability=proximity; distance=1-distance_m/(radius_km*1000). Composite=0.35 price+0.30 perf+0.20 availability+0.15 distance, rounded 4 decimals. Tie if difference <0.02: more completed jobs, smaller distance, older account; use deterministic grouping anchored to leading score to avoid nontransitive comparator; UUID final fallback. Persist immutable scoring inputs/results via owning API; MAE itself has no DB writes. Return up to top 3; 1–2 results allowed; none -> jsr.no_match with filter attrition, Ops supply gap and customer options to relax allowed time/budget constraints (never credentials/safety). Timeout >2s, retry after 30s up to 3 per source then Ops. Preserve prior attempts; do not offer same declined candidate indefinitely. Never fabricate availability or rating.
+
+    7. PRICING (YIA)
+    Complexity hours LOW=1.5, MEDIUM=3, HIGH=5. Use integer cents and decimal arithmetic for money. Compute utilization signal: u<.4 -> -.15*(.4-u)/.4; .4–.8 ->0; u>.8 -> .20*(u-.8)/.2. Proximity: <4h -.10; 4–24h -.05; >24h 0. Demand same category/ZIP last 2h: >=5 +.15, >=3 +.10, else 0. Proposed weighted interpretation: clamp(1+.40*utilization+.35*proximity+.25*demand,.80,1.25); source formula lists weights in comments, document assumption. Year 1 advisory mode: Ops approve, override within bounds, or choose 1.0; audit staff ID and signals. No silent automatic adjustment. Local demo can choose explicit Ops no-adjustment action. If YIA unavailable use 1.0 and audit fallback. Adjusted base=round(rate*hours*approved multiplier). Fee=round(base*.10); customer total=base+fee; shop net=base; ceiling=round(total*1.15). Do not recompute confirmed proposal prices. Ensure actual contract/payment totals fit supported product limits; document whether $2500 cap applies to base or customer total as an open product decision; default conservative customer-total cap.
+
+    8. CONTRACT AND DUAL CONFIRMATION (CGA)
+    Create one proposal for highest eligible unattempted candidate, immutable snapshot of JSR, candidate, prices, fee, ceiling, appointment, flags, cancellation policy (4h cutoff, $25 fee per source; do not automatically charge cancellation fees until policy approved), expiry now+30min. Generate PDF via server template, private storage; retry render up to 5 times without losing proposal. Show budget exceeded, scope warning and unverified insurance; require explicit acknowledgement for budget/scope flags, disclose insurance warning. PENDING -> CUSTOMER_CONFIRMED on customer action; customer decline/expiry -> DECLINED/EXPIRED and next candidate; CUSTOMER_CONFIRMED -> SHOP_CONFIRMED on shop ACK within 15 min or configured auto_accept_threshold satisfied by MAE score; timeout/decline advances next candidate; SHOP_CONFIRMED -> ACTIVATED only after payment authorization and slot reservation. Stripe failure -> DECLINED, void proposal, notify and offer retry/new intake. Terminal states cannot transition. Use row locks, optimistic version, unique active proposal/job per JSR, reservation exclusion constraint, durable expiry worker (every minute), recheck time/eligibility at confirmation. Expose exact state and reason to both parties. If alternatives exhausted, ask customer to revise request. Auto-confirm does not bypass customer confirmation or payment. Do not confuse proposal ACK with job acknowledgement.
+
+    9. PAYMENT AND ACTIVATION
+    Implement PaymentGateway interface with fake deterministic adapter (authorized/capture/cancel/refund/transfer, failure and duplicate webhook simulation) and Stripe test adapter. Stripe.js tokenized entry; never collect raw card or bank data. Stripe Connect onboarding/ref; verify account status. Manual-capture PaymentIntent authorization at activation, capture at eligible settlement, then payout/transfer to shop; no success based on client redirect alone. Treat authorization as authorization, NOT legal escrow or settled funds. Separate payment status AUTH_PENDING/AUTHORIZED/CAPTURE_PENDING/CAPTURED/VOIDED/FAILED/REFUNDED etc from job status. Verify webhook signature on raw bytes, dedupe event IDs, retrieve authoritative payment state, handle out-of-order/replayed events. Use Stripe idempotency keys persisted per operation; reconcile ambiguous timeout before retry. Handle authentication-required payment state and expired authorization; do not activate without confirmed hold. Verify capture_before and actual authorized amount; never capture over authorized amount, over contract ceiling or while disputed. Use explicit additional authorization/customer approval for any increase or hold for Ops. No live payments until legal review and Stripe approval of settlement design, authorization windows, funds flow, refunds and fees. Source mentions Stripe Issuing and manual capture and has inconsistent webhook status; use manual capture as specified in section 6.2 for demo; document discrepancy. Model compensating actions when reservation/authorization succeeds but another operation fails; release unused reservation and void auth. Keep financial ledger and audit, never store secrets or payment details in logs.
+
+    10. JOB LIFECYCLE AND TRUST (TMA)
+    ACTIVATED -> ACKNOWLEDGED (separate shop action) -> IN_PROGRESS (arrived) -> COMPLETED (shop marks done). No-show if no arrival by window end +2h, notify Ops/customer and offer matching again, prevent duplicate active job. Completion duration >3x estimated hours flags scope creep/alerts Ops. Customer rates 1–5 and optional <=500 chars within 24h; otherwise AUTO_RATED with neutral 3.5 internal default, not a fabricated public customer review. Within 72h of completion allow dispute including after rating; freeze capture/transfer. After 72h, rating/auto-rating and valid invoice/no open dispute -> settlement worker captures and transfers, then SETTLED when verified; unresolved payment cannot be shown settled. Ops resolves dispute RELEASE/PARTIAL/REFUND with validated allocation, audit and idempotency. Invoice one per job, nonnegative integer line items; clarify fee treatment before production; compare customer-facing invoice total to customer-facing ceiling consistently. Ceiling breach holds payment, Ops 2h SLA. Implement verified settlement ledger, payout status and customer receipt. Update score exactly once per eligible lifecycle completion, EWMA new=.85 old+.15 job_score; job_score=10*(.40*rating/5+.25*arrival+.20*completion+.15*invoice); arrival <30min late=1, <60=.5 else0; completion no dispute=1 else0; invoice <=base=1, <=ceiling=.5 else0 (source ambiguity over invoice fee basis: document chosen consistent basis). Reconcile later dispute resolution by audited adjustment rather than double-counting jobs. Flag 3 consecutive job scores <4, 90-day dispute rate >10%, and no-shows. Compute actual metrics from data; no fabricated earnings or public reviews.
+
+    11. PERSISTENCE AND API IMPLEMENTATION
+    Use the exact reference schema and endpoints in appended architecture. Add missing implementation tables via migrations: identities/role mappings, shops, shop_agents, job_sub_types, JSR revisions and clarification sessions, matching attempts/candidates, pricing decisions, reservations, payments/ledger, lifecycle events, disputes/resolutions, operations queue, audit, outbox/inbox, webhook records, idempotency keys. UUID keys, UTC timestamptz, integer cents, CHECK/FK/unique constraints. Source says one MAE result per JSR yet requires reruns and immutable audit: use one current result pointer plus immutable attempt rows; document change. Source enum omits MATCHING_TIMEOUT/no-match states: expose distinct pipeline status fields without conflating JSR and job status. Provide explicit extension endpoints for signup/auth, list requests/proposals, clarification, matching results, upload, shop acknowledgement, concierge activation, payment method/setup, notifications, and demo clock only in test mode; document separately in OpenAPI. Server derives identity from verified JWT, rejects cross-tenant IDs and privileged fields. Every mutating endpoint accepts UUID Idempotency-Key (24h response cache; scope by user/method/path and payload hash; conflicting reuse 409). Critical money operations retain durable dedupe beyond cache TTL. Use pagination, strict runtime validation, stable error envelope, request IDs, no sensitive error details. Enforce row-level authorization and database RLS where feasible; tests must verify IDOR denial. Use private attachments, validate MIME and size, object ownership and signed download. No PII in logs/events beyond authorized necessary references. Production encryption, retention and TLS in appendix; local secrets not committed. Address removed 72h after settlement, retain ZIP only. Audit operations and state changes.
+
+    12. IMPLEMENTATION ORDER AND DELIVERY GATES
+    A. Scaffold, migrations, Compose, local auth, seed shops/customer/Ops, basic pages, typed contracts. B. SAS onboarding and validation + CA intake/clarification. C. MAE filters, ranking and no-match, YIA advisory, Ops queue. D. CGA proposal and lifecycle timers, customer/shop confirmation, reservation. E. Fake payment and Stripe test adapter, activation, job tracking, invoice/rating/dispute/settlement and performance. F. Integration tests, E2E browser tests, docs and security checks. Each stage must run before moving on. Do not stop after scaffolding. Keep UI simple and replaceable via reusable components/API hooks; styling can be added later.
+
+    13. REQUIRED ACCEPTANCE SCENARIOS
+    Seed customer, Ops and at least 5 shops (3 eligible, 1 inactive, 1 outside radius). Demo: customer logs in and enters 'My kitchen sink is leaking'; CA creates Plumbing JSR; matching returns precisely 3 ranked eligible shops; Ops approves neutral pricing; customer views one proposal, acknowledges relevant flags, confirms; shop logs in and ACKs (also test auto threshold); fake authorization succeeds; job appears on both role dashboards; shop acknowledges, arrives, completes, submits invoice; customer rates; test clock advances 72h; payment captures/transfers exactly once and status SETTLED; shop earnings/performance update. Verify state persistence after restart. Separate tests: two clarifications then Ops review; invalid location/too many requests/attachments; no match and partial results; equal price/tie boundary; radius/calendar override/DST/slot race; invalid price config; inactive/suspended shops excluded; YIA clamp and advisory; expired/declined proposal fallback; shop timeout; duplicate confirmations and webhook replay; payment failure/expired auth; unauthorized cross-user access; invoice breach; dispute blocks settlement; partial resolution; no-show; audit immutability; concurrent settlement. Use unit tests for formulas and state machines; integration with real Postgres/Redis/Kafka; Playwright full workflow. Use fake clock for timers, not actual 72h waits. Run lint/typecheck/build/test/e2e and report actual outputs. Target pipeline p95 <8s excluding human waits, MAE <2s, CA inference <800ms target / service p95 <3s, activation <20s p95; include simple load test, report measured results not claimed SLO compliance.
+
+    14. FINAL DELIVERABLES
+    Working source code, Docker Compose, .env.example (no secrets), migrations, seed, tests, API documentation, README with exact setup commands and demo login credentials, architecture diagram, implementation-status with tests and unresolved decisions, and docs/production-readiness.md. Provide one-command bootstrap and demo (e.g. make up / make seed / make test / make e2e), verify those commands. Add CLAUDE.md with domain rules, commands and conventions. Ensure clean build from fresh checkout. If required artifacts (model, taxonomy, licensed geodata, Stripe credentials) absent, continue with explicit local adapters and identify blockers; never claim production readiness. No deployment, real charges, or external account setup without approval. Finish with concise summary of implemented functionality and actual tests, remaining gaps and instructions to run.
+
+    15. SOURCE REFERENCE APPENDIX
+    The following text is extracted from the supplied Fixerity Technical System Architecture v1.1 draft. Use it as the authoritative reference for names, thresholds, API contracts and production targets. The implementation choices above address gaps and conflicts explicitly; when in doubt record a decision rather than silently changing a business rule. The source may contain inconsistent statements; do not treat them as verified third-party payment capabilities. Keep this internal/confidential.
+
+    FIXERITY
+    Technical System Architecture
+    Engineering Reference Document — Internal Use Only
+
+    Document Version | 1.1
+    Status | DRAFT
+    Date | Q1 2026
+    Scope | Agent Architecture · Data Model · API Surface · Infrastructure
+    Classification | Engineering Confidential
+
+     | Design Philosophy Fixerity is built as a pipeline of bounded, deterministic agents. Each agent has typed inputs, typed outputs, and no side effects outside its defined scope. The system is designed to fail loudly and recover predictably — not to paper over failures with probabilistic retries.
+
+
+    1. System Overview
+    Fixerity is a transaction clearinghouse for home services. The platform accepts unstructured customer intent, converts it to a structured job scope, matches it against pre-configured shop availability and pricing, generates a contract, and manages the full job lifecycle through payment settlement.
+    The system is decomposed into six primary agents, each implemented as an independent service. Agents communicate via an internal event bus (Kafka) and a shared PostgreSQL data store. No agent holds persistent state outside the database. Product-facing terms used in the Fixerity overview and pitch deck are mapped to the names in this document in Section 1.4.
+
+    1.1 High-Level Pipeline
+    The transaction pipeline is strictly sequential. Each stage produces a typed output that is the required input for the next stage. A failure at any stage halts the pipeline and triggers a defined recovery path.
+
+    Stage | Agent | Input | Output
+    1 — Intake | Customer Agent (CA) | Raw customer text + location + time constraints | Job Scope Record (JSR)
+    2 — Matching | Matching & Allocation Engine (MAE) | JSR + active Shop Agents | Ranked candidate list (top 3)
+    3 — Pricing | Yield Intelligence Agent (YIA) | Candidate list + utilization metrics | Price-adjusted candidate list
+    4 — Contract | Contract Generation Agent (CGA) | Top candidate + JSR + YIA-adjusted price | Contract Proposal document
+    5 — Activation | Activation Service | Dual-confirmed Contract Proposal | Active Job + escrow charge
+    6 — Monitoring | Trust & Monitoring Agent (TMA) | Job lifecycle events | Performance score updates + payment release
+
+    1.2 Technology Stack
+    Layer | Technology | Rationale
+    API Gateway | Kong + AWS API Gateway | Rate limiting, auth, request routing, TLS termination
+    Application Services | Node.js 20 LTS (TypeScript) | Strong typing, async I/O, large ecosystem for event-driven services
+    Agent Inference | Python 3.11 + FastAPI | CA and YIA use ML models; Python required for scikit-learn / transformers
+    Event Bus | Apache Kafka 3.x (MSK managed) | Durable, ordered event delivery; replay capability for audit and recovery
+    Primary Database | PostgreSQL 15 (Aurora Serverless v2) | ACID transactions; row-level security; JSONB for semi-structured agent state
+    Cache | Redis 7 (ElastiCache) | Shop Agent hot-path cache; MAE scoring cache; session tokens
+    Object Storage | AWS S3 + CloudFront | Customer media attachments; signed contract PDFs; shop documents
+    Search Index | OpenSearch 2.x | Shop Agent geo-search; job taxonomy classification support
+    Payments | Stripe Connect | PCI-DSS isolation; escrow via Stripe Issuing; split payouts
+    Secrets | AWS Secrets Manager | Database credentials, API keys, encryption keys; automatic rotation
+    Observability | Datadog APM + Logs + RUM | Distributed tracing across agent pipeline; SLO dashboards
+    Infrastructure | AWS EKS (Kubernetes 1.29) | Container orchestration; horizontal pod autoscaling per agent
+    IaC | Terraform 1.7 + Helm 3 | All infrastructure version-controlled; GitOps deployment via ArgoCD
+
+    1.3 Deployment Topology
+    All services run in a single AWS region (us-west-2) for MVP. Multi-AZ deployment across 3 availability zones. A second region (us-east-1) is provisioned in read-replica mode for disaster recovery, with an RTO target of 4 hours and RPO of 15 minutes.
+    VPC: Single VPC with public subnets (load balancers), private subnets (application), and isolated subnets (database, Kafka)
+    EKS cluster: 3 node groups — general (m6i.xlarge), compute-intensive for CA/YIA inference (c6i.2xlarge), and database proxy (t3.medium)
+    Aurora PostgreSQL: Multi-AZ writer + 2 read replicas; automated backups every 5 minutes; point-in-time recovery
+    Kafka: 3-broker MSK cluster; 7-day retention on all topics; replication factor 3
+    Redis: Primary + replica in separate AZs; persistence enabled (AOF); maxmemory-policy = allkeys-lru
+
+    1.4 Terminology & Naming Conventions
+    The Fixerity overview and pitch deck use plain-English product terms. This table maps them to the names used in this document. Where earlier versions of this document said “consumer” and “provider”, it now says “customer” and “shop”, including in table, field, endpoint, event and environment-variable names.
+    Product term | Name in this document | Notes
+    Customer | customer (customers, customer_id) | The person who needs the job done. Formerly “consumer”.
+    Shop | shop (shops, shop_id) | A tradesperson or trades business, including one-person shops. Formerly “provider”.
+    Customer’s agent | Customer Agent (CA) | Takes the customer’s request in plain words, structures it as a Job Scope Record, and brings back the ranked list. Formerly Consumer Intent Agent (CIA).
+    Shop’s agent | Shop Agent, managed by the Shop Agent Service (SAS) | Holds a shop’s rules (hours, prices, service area, workload, minimum job value) and acts for the shop within them. Formerly Provider Agent and PAS.
+    Agents talk to agents | Kafka events and REST calls between agent services | Agents never call each other directly (see Section 2).
+    Ranked list | Ranked candidate list (top 3) from the Matching & Allocation Engine (MAE) | See Section 2.3.
+    Price, time to finish, star ratings | price_score, availability_score, performance_score | Closest current scoring inputs. availability_score reflects how soon the shop can start. Star ratings are the customer’s 1–5 rating, which feeds performance_score (Section 2.6.2).
+    Fill the empty hours | Yield Intelligence Agent (YIA) price multiplier, 0.80–1.25 | See Section 2.4.
+    Agreement | Contract Proposal, produced by the Contract Generation Agent (CGA) | See Section 2.5.
+    Pick and confirm | Customer and shop confirmation | Contract Proposal confirmation state machine, Section 2.5.3.
+    Payment held safely | Escrow: Stripe Payment Intent with manual capture | See Section 6.2.
+    We set up your agent for you | Concierge onboarding | The concierge sets active = true on the Shop Agent after onboarding (Section 2.2.1).
+    Job | Job; Job Scope Record (JSR) | The JSR is the customer’s request in structured form.
+
+
+    2. Agent Architecture & Interactions
+    Each agent is deployed as an independent Kubernetes Deployment with its own resource quotas, health checks, and scaling policies. Agents do not call each other directly. All inter-agent communication flows through Kafka topics or synchronous REST calls to the shared API layer.
+
+    2.1 Customer Agent (CA)
+     | Responsibility The CA is the sole entry point for unstructured customer input. It owns the classification pipeline that converts raw text + media into a typed Job Scope Record. It is the only agent permitted to produce a JSR.
+
+    2.1.1 Classification Pipeline
+    The CA classification pipeline runs in three sequential stages:
+    Preprocessing: Strip PII, normalize whitespace, expand abbreviations (e.g., 'AC' → 'air conditioning'), extract temporal language tokens ('yesterday', 'this morning', 'not urgent'). Max input: 500 characters after normalization.
+    Primary classification: Fine-tuned BERT-base model (distilbert-base-uncased, 66M parameters) trained on 120k labeled service job descriptions. Output: job_category (HVAC / Plumbing / Electrical / General) + confidence score 0.0–1.0. Inference latency target: < 800ms p95.
+    Secondary classification: Rule-based sub-type extractor operating on primary classification + keyword features. Maps to controlled vocabulary of 412 sub-types. Sub-type taxonomy versioned in S3; hot-reloaded without service restart.
+    Urgency inference: Temporal token extraction → rule-based urgency tier assignment (T1/T2/T3). Explicit customer urgency selection overrides inference.
+    Scope complexity estimate: Lookup table keyed on (category, sub_type) → complexity enum (LOW / MEDIUM / HIGH) + p50 job value estimate in cents.
+
+    2.1.2 Clarification Protocol
+    If primary classification confidence < 0.75, the CA enters clarification mode. It selects the single highest-information-gain question from a question bank keyed on the low-confidence classification. Maximum 2 clarification rounds. If confidence remains < 0.75 after 2 rounds, the JSR is created with status = NEEDS_REVIEW and placed in the Operations queue. Customer is shown a 15-minute delay message.
+
+    2.1.3 CA Service Contract
+    POST /v1/intents  Request: {   customer_id:        string (UUID, required)   raw_description:    string (max 500 chars, required)   location:           { lat: float, lng: float, address: string }   availability_window: { start: ISO8601, end: ISO8601 } | null   budget_ceiling_cents: integer | null   media_attachments:  string[] (S3 pre-signed URLs, max 3) }  Response 201: {   jsr_id:             string (UUID)   status:             'PENDING' | 'NEEDS_REVIEW'   classification: {     category:         'HVAC' | 'Plumbing' | 'Electrical' | 'General'     sub_type:         string (controlled vocabulary)     urgency_tier:     'T1' | 'T2' | 'T3'     confidence:       float (0.0–1.0)     complexity:       'LOW' | 'MEDIUM' | 'HIGH'     scope_narrative:  string (normalized, ≤ 300 chars)   }   created_at:         ISO8601 }  Errors:   400 INVALID_INPUT     — missing required fields or exceeds limits   422 LOCATION_UNRESOLVABLE — geocoding failed after 2 attempts   429 RATE_LIMITED      — max 3 concurrent intents per customer
+
+    2.1.4 Kafka Events Produced
+    Topic | Event Type | Trigger
+    intent.created | JSR_CREATED | Successful classification; status = PENDING
+    intent.review_needed | JSR_NEEDS_REVIEW | Classification confidence < 0.75 after 2 clarifications
+    intent.cancelled | JSR_CANCELLED | Customer cancels before matching; or location unresolvable
+
+    2.2 Shop Agent Service (SAS)
+     | Responsibility The SAS manages the lifecycle of Shop Agents — creation, configuration, validation, real-time state updates, and suspension. It exposes the Shop Agent data to the MAE via a read-optimized hot-path cache. It does not make allocation decisions.
+
+    2.2.1 Shop Agent Configuration Schema
+    The canonical Shop Agent record is stored in PostgreSQL. A denormalized, MAE-optimized projection is maintained in Redis with a 30-second TTL. The Redis projection is rebuilt on any configuration write.
+
+    Field | Type | Constraints | Notes
+    shop_id | UUID | Primary key, immutable | System-assigned at registration
+    service_categories | VARCHAR[] / ENUM[] | NOT NULL; min 1 element | Values: HVAC, Plumbing, Electrical, General
+    service_sub_types | JSONB | NOT NULL | Map of category → string[]; or {accept_all: true}
+    service_radius_km | NUMERIC(5,2) | NOT NULL; range 1.0–80.0 | Checked against JSR location at MAE filter stage
+    base_location | GEOGRAPHY(POINT) | NOT NULL; PostGIS | Used for distance calculation in MAE ranking
+    base_rate_cents_per_hr | INTEGER | NOT NULL; > 0 | YIA applies multiplier to this to produce job price
+    minimum_job_value_cents | INTEGER | NOT NULL; ≥ 0 | Jobs below this are excluded from MAE
+    maximum_job_value_cents | INTEGER | NOT NULL; ≤ 250000 | Platform cap: $2,500 for MVP
+    availability_calendar | JSONB | NOT NULL | iCal-compatible weekly schedule + override dates
+    auto_accept_threshold | NUMERIC(3,2) | NULLABLE; range 0.0–1.0 | If set, agent auto-confirms proposals above MAE score
+    preferred_urgency_tiers | VARCHAR[] | NOT NULL; subset of {T1, T2, T3} | Agent excluded from MAE for unlisted tiers
+    license_numbers | JSONB | NULLABLE | Map of category → license string; required for E/P
+    insurance_expiry | DATE | NULLABLE | Auto-suspend trigger at expiry
+    bank_account_ref | VARCHAR(255) | NULLABLE; encrypted | Stripe Connect account ID; required before activation
+    performance_score | NUMERIC(4,2) | DEFAULT 6.5; range 0.0–10.0 | EWMA-updated by TMA after each job
+    jobs_completed | INTEGER | DEFAULT 0 | Incremented by TMA on job completion
+    current_utilization | NUMERIC(3,2) | DEFAULT 0.0; range 0.0–1.0 | Rolling 7-day fill rate; updated hourly by YIA
+    suspension_flags | VARCHAR[] | DEFAULT [] | Any non-empty value removes agent from MAE
+    active | BOOLEAN | DEFAULT false | Master switch; set true by concierge after onboarding
+    created_at | TIMESTAMPTZ | NOT NULL; DEFAULT now() | 
+    updated_at | TIMESTAMPTZ | NOT NULL | Updated on any field write; triggers cache invalidation
+
+    2.2.2 Availability Resolution
+    The availability_calendar JSONB field stores a weekly recurring schedule plus an override array. The SAS exposes a resolution function used by the MAE to determine whether a shop has an available slot within a given urgency tier window:
+    function resolveAvailability(   calendar: AvailabilityCalendar,   urgency_tier: 'T1' | 'T2' | 'T3',   from: DateTime ): AvailableSlot | null  // Urgency tier windows: //   T1: from now to +24hr //   T2: from +24hr to +48hr //   T3: from +48hr to +72hr  // Returns: { start: ISO8601, end: ISO8601, proximity_score: float } // proximity_score: 1.0 = slot starts at window open; 0.0 = slot starts at window close // Returns null if no available slot exists within the tier window
+
+    2.2.3 Suspension Logic
+    Suspension is managed by a background job (SuspensionEvaluator) running every 5 minutes. It evaluates each active shop against the following conditions and adds or removes flags atomically:
+    Condition | Flag Code | Resolution
+    insurance_expiry within 7 days or past | INSURANCE_EXPIRING | Auto-cleared when updated certificate is uploaded
+    performance_score < 5.0 for 2 consecutive jobs | PERFORMANCE_LOW | Requires Operations review and manual clearance
+    3+ unacknowledged jobs in 30-day window | UNRESPONSIVE | Auto-cleared after 7 days of acknowledged jobs
+    Open payment dispute | DISPUTE_OPEN | Auto-cleared when TMA marks dispute resolved
+    License verification failed (E or P category) | LICENSE_INVALID | Auto-cleared when valid license re-submitted and verified
+    bank_account_ref null and active = true attempt | NO_PAYOUT_ACCOUNT | Auto-cleared when Stripe Connect account linked
+
+    2.3 Matching & Allocation Engine (MAE)
+     | Responsibility The MAE is a stateless scoring service. It consumes a JSR, queries the Shop Agent cache, applies hard filters, computes weighted scores, and returns a ranked candidate list. It has no writes to the database. It is designed for horizontal scaling — multiple instances can process different JSRs concurrently with no coordination overhead.
+
+    2.3.1 Hard Filter Implementation
+    Hard filters are evaluated in the following order (cheapest first for performance). A shop failing any filter is excluded from scoring:
+    1. active == true AND suspension_flags = []              // O(1) — boolean + array length 2. service_categories ∩ {jsr.category} != ∅             // O(1) — set intersection 3. sub_type_match(shop, jsr.sub_type)                // O(n_subtypes) 4. ST_Distance(shop.base_location, jsr.location)     // O(1) — PostGIS, pre-indexed       <= shop.service_radius_km * 1000  (meters) 5. jsr.urgency_tier ∈ shop.preferred_urgency_tiers   // O(1) 6. resolveAvailability(shop.calendar, jsr.urgency_tier) != null  // O(slots) 7. shop.minimum_job_value_cents <= jsr.estimated_value_cents      // O(1)       <= shop.maximum_job_value_cents
+
+    2.3.2 Weighted Scoring Algorithm
+    Shops passing all hard filters are scored using the following weighted linear combination. Weights are configurable via environment variable and hot-reloaded; no deployment required for tuning.
+
+    Field | Type | Constraints | Notes
+    price_score | NUMERIC | weight: 0.35 (default) | norm(max_price - shop_price) / (max_price - min_price). Range: 0.0–1.0. If all prices equal, all shops score 0.5.
+    performance_score | NUMERIC | weight: 0.30 | shop.performance_score / 10.0. New shops (jobs_completed < 5) receive a floor of 0.65 to prevent cold-start bias.
+    availability_score | NUMERIC | weight: 0.20 | slot.proximity_score as returned by resolveAvailability. 1.0 = slot at window open, 0.0 = slot at window close.
+    distance_score | NUMERIC | weight: 0.15 | 1.0 - (distance_m / (shop.service_radius_km * 1000)). Shops at radius center score higher.
+    composite_score | NUMERIC | sum of weighted dims | = 0.35*price + 0.30*perf + 0.20*avail + 0.15*dist. Rounded to 4 decimal places.
+
+    2.3.3 Tie-Breaking & No-Match Handling
+    Tie-breaking: If two shops' composite_scores differ by < 0.02, tie is broken by: (1) jobs_completed DESC, (2) distance_m ASC, (3) shop created_at ASC (oldest account first). Ties are logged.
+    No-match: If zero shops pass hard filters, MAE emits a jsr.no_match Kafka event with a constraint_analysis payload identifying which filters eliminated all candidates. This feeds the supply gap dashboard used by Operations.
+    Partial match: If fewer than 3 shops pass filters, MAE returns all that do, with candidates 2 and 3 marked as unavailable in the response if not present.
+
+    2.3.4 MAE Performance Requirements
+    End-to-end latency: < 2000ms p95 for pools of up to 5,000 active shops
+    Shop Agent data read from Redis hot cache (30s TTL); cache miss falls back to PostgreSQL read replica
+    Geo filter implemented via PostGIS ST_DWithin on indexed GEOGRAPHY column — sub-100ms for 50k shop geo queries
+    MAE is horizontally scaled: Kubernetes HPA scales pods at 70% CPU; min 2 pods, max 20
+    All scoring computations stored immutably in mae_results table with full inputs for audit and model retraining
+
+    2.4 Yield Intelligence Agent (YIA)
+     | Responsibility The YIA computes price multipliers for MAE candidates before contract generation. It does not set prices — it adjusts the shop's base_rate_cents_per_hr within defined bounds. All adjustments are logged. In Year 1, adjustments are presented to Operations staff before being applied (advisory mode).
+
+    2.4.1 Multiplier Computation
+    The YIA computes a single multiplier per candidate using a weighted combination of three signals:
+    multiplier = clamp(   1.0   + utilization_signal(shop.current_utilization)   // weight: 0.40   + proximity_signal(slot.time_until_start_hrs)        // weight: 0.35   + demand_signal(jsr.category, jsr.location, window)  // weight: 0.25   , MIN_MULTIPLIER=0.80, MAX_MULTIPLIER=1.25 )  utilization_signal(u):   u < 0.40 → -(0.15 * (0.40 - u) / 0.40)   // discount: up to -0.15   0.40 ≤ u ≤ 0.80 → 0                        // neutral band   u > 0.80 → +(0.20 * (u - 0.80) / 0.20)    // premium: up to +0.20  proximity_signal(hrs_until):   hrs_until < 4  → -0.10  // near-term idle: discount to fill   4 ≤ hrs ≤ 24   → -0.05  // same-day: slight discount   24 < hrs ≤ 72  → 0      // standard window: no adjustment  demand_signal(category, location, 2hr_window):   count = JSRs for same category in same ZIP in last 2hr   count ≥ 3 → +0.10; count ≥ 5 → +0.15; else → 0
+
+    2.4.2 Adjusted Price Calculation
+    estimated_hours = complexity_to_hours(jsr.complexity_estimate)   LOW    → 1.5 hrs   MEDIUM → 3.0 hrs   HIGH   → 5.0 hrs  adjusted_price_cents = round(   shop.base_rate_cents_per_hr   * estimated_hours   * yia_multiplier )  // Platform fee applied on top at CGA stage: // customer_price = adjusted_price + platform_fee_cents // shop_net   = adjusted_price // platform_fee   = adjusted_price * PLATFORM_FEE_RATE (0.10 default)
+
+    2.4.3 Year 1 Advisory Mode
+    In Year 1, the YIA multiplier is computed but not automatically applied. The computed adjustment and its component signals are surfaced in the Operations dashboard. A concierge staff member can: (a) approve the adjustment as computed, (b) override with a manual multiplier within the allowed range, or (c) apply no adjustment (multiplier = 1.0). All decisions are logged with the staff member's ID. Year 2 target: full automation with anomaly-detection-based escalation only.
+
+    2.5 Contract Generation Agent (CGA)
+     | Responsibility The CGA produces a human-readable, legally structured Contract Proposal from the top-ranked, YIA-adjusted MAE candidate + the originating JSR. It applies business rules to detect and flag constraint violations. It does not confirm contracts — it generates them for human confirmation.
+
+    2.5.1 Contract Proposal Generation
+    The CGA assembles the Contract Proposal from a structured template. All fields are typed and validated before the proposal is persisted. The proposal is stored in PostgreSQL and a PDF rendering is generated and stored in S3.
+    ContractProposal {   proposal_id:            UUID (primary key)   jsr_id:                 UUID (FK → job_scope_records)   shop_id:            UUID (FK → shops)   customer_id:            UUID (FK → customers)   mae_result_id:          UUID (FK → mae_results)    // Pricing   base_price_cents:       INTEGER   // YIA-adjusted, pre-fee   platform_fee_cents:     INTEGER   // base_price * PLATFORM_FEE_RATE   customer_price_cents:   INTEGER   // base_price + platform_fee   shop_net_cents:     INTEGER   // base_price (what shop receives)   price_ceiling_cents:    INTEGER   // customer_price * 1.15 (15% variance allowed)   yia_multiplier:         NUMERIC(4,3)    // Terms   scope_narrative:        TEXT      // from JSR   appointment_window:     TSTZRANGE // resolved slot from availability calendar   cancellation_policy:    JSONB     // {customer_free_cancel_hrs: 4, fee_cents: 2500}   expiry_at:              TIMESTAMPTZ // now + 30 minutes    // Flags   budget_ceiling_exceeded: BOOLEAN  // true if customer_price > jsr.budget_ceiling   insurance_unverified:    BOOLEAN   scope_warning:           BOOLEAN  // true if jsr.scope_exceeds_ceiling_flag    // State   status:  'PENDING' | 'CUSTOMER_CONFIRMED' | 'SHOP_CONFIRMED'            | 'ACTIVATED' | 'EXPIRED' | 'DECLINED'   customer_confirmed_at:  TIMESTAMPTZ NULLABLE   shop_confirmed_at:  TIMESTAMPTZ NULLABLE   pdf_s3_key:             VARCHAR(512)   created_at:             TIMESTAMPTZ }
+
+    2.5.2 Business Rule Checks
+    Before persisting the proposal, CGA applies the following checks in order:
+    budget_ceiling_exceeded: If jsr.budget_ceiling_cents is set and customer_price_cents > jsr.budget_ceiling_cents → set flag = true. Proposal is still created but customer must explicitly acknowledge flag before confirming.
+    scope_warning: If jsr.scope_exceeds_ceiling_flag = true → set flag = true. Customer must acknowledge.
+    insurance_unverified: If shop.insurance_expiry is null or unverified → set flag = true. Shop not suspended but flag is surfaced to customer.
+    expiry_at: Set to now + 1800 seconds (30 minutes). A background job (ProposalExpiry) scans for expired proposals every 60 seconds and transitions them to EXPIRED, triggering MAE re-run with candidate 2.
+
+    2.5.3 Confirmation State Machine
+    PENDING   → customer action CONFIRM  → CUSTOMER_CONFIRMED   → customer action DECLINE  → DECLINED (MAE re-runs with candidate 2)   → expiry_at passed         → EXPIRED  (MAE re-runs with candidate 2)  CUSTOMER_CONFIRMED   → shop ACK within 15min → SHOP_CONFIRMED   → shop no ACK / timeout → DECLINED (MAE re-runs with candidate 2)   → auto_accept_threshold met → SHOP_CONFIRMED (no manual ACK needed)  SHOP_CONFIRMED   → Activation Service runs  → ACTIVATED   → Activation fails (Stripe) → DECLINED (customer notified, proposal voided)  ACTIVATED / DECLINED / EXPIRED are terminal states.
+
+    2.6 Trust & Monitoring Agent (TMA)
+     | Responsibility The TMA consumes lifecycle events from activated jobs and maintains the integrity of the platform post-activation. It updates performance scores, triggers payment release, detects anomalies, and manages the dispute lifecycle. It is the primary source of truth for shop reputation data.
+
+    2.6.1 Job Lifecycle State Machine
+    ACTIVATED   → shop_acknowledged (≤ 15 min of appointment) → ACKNOWLEDGED   → shop no-show (no arrived event by end of window + 2hr) → NO_SHOW  ACKNOWLEDGED   → shop marks arrived  → IN_PROGRESS  IN_PROGRESS   → shop marks completed → COMPLETED   → duration > 3× estimate  → COMPLETED (scope_creep_flag = true, Operations alerted)  COMPLETED   → customer rates (≤ 24hr)  → RATED   → customer no rating       → AUTO_RATED (score = 3.5 neutral default)   → customer opens dispute (≤ 72hr) → DISPUTED  RATED / AUTO_RATED   → 72hr passes, no dispute  → SETTLED (payment released to shop)  DISPUTED   → Operations resolves      → SETTLED or REFUNDED
+
+    2.6.2 Performance Score Update
+    Performance scores are updated using an EWMA (Exponentially Weighted Moving Average) with decay factor α = 0.85. The per-job component score feeds the EWMA:
+    job_score = (   0.40 * rating_component(customer_rating)   +   0.25 * arrival_component(arrived_at, window_start) +   0.20 * completion_component(has_dispute)   +   0.15 * invoice_component(invoice_cents, ceiling_cents) ) * 10.0   // scale to 0.0–10.0  rating_component:   customer_rating / 5.0 arrival_component:  mins_late < 30 → 1.0; < 60 → 0.5; else → 0.0 completion_component: no_dispute → 1.0; dispute_opened → 0.0 invoice_component:  invoice ≤ base_price → 1.0;                     ≤ ceiling → 0.5; > ceiling → 0.0  new_performance_score = α * shop.performance_score + (1-α) * job_score // α = 0.85: recent jobs weighted more; history decays at 15% per job
+
+    2.6.3 Anomaly Detection Rules
+    Anomaly | Detection Logic | Action
+    Shop no-show | No job.arrived event within 2hr of appointment window end | Immediate Operations alert; customer notified; MAE re-run offered
+    Invoice ceiling breach | invoice_cents > proposal.price_ceiling_cents | Payment held; Operations queue item created; 2hr SLA
+    Scope creep | job_duration > 3 × complexity_to_hours(jsr.complexity) hours | scope_creep_flag set; soft Operations notification
+    Performance spiral | 3 consecutive job_score < 4.0 (< 40th percentile) | Agent soft-suspended; concierge coaching call scheduled
+    Dispute rate spike | dispute_count / jobs_completed > 0.10 (rolling 90 days) | Performance review triggered; shop notified
+
+
+    3. Data Model & Schema
+    All entities are stored in PostgreSQL 15 (Aurora Serverless v2). The schema follows these conventions: all primary keys are UUIDs generated by the application layer (gen_random_uuid()), all timestamps are TIMESTAMPTZ stored in UTC, all monetary values are stored as INTEGER in cents (no DECIMAL/FLOAT to avoid floating-point errors), and all soft-deletes use a deleted_at TIMESTAMPTZ column rather than hard deletes.
+
+    3.1 Entity Relationship Summary
+    Entity | Cardinality | Key Relationships
+    customers | 1 per user | 1:N job_scope_records, 1:N payment_methods
+    shops | 1 per business | 1:1 shop_agents, 1:N jobs, 1:N invoices
+    shop_agents | 1:1 shops | Referenced by MAE; 1:N mae_result_candidates; 1:N performance_score_events
+    job_scope_records | 1 per intake | 1:1 customers, 1:1 mae_results, 1:1 contract_proposals
+    mae_results | 1 per JSR | 1:1 job_scope_records, 1:N mae_result_candidates (ranked)
+    contract_proposals | N per JSR | One per MAE candidate attempted; only 1 reaches ACTIVATED
+    jobs | 1 per activation | 1:1 contract_proposals, 1:N job_lifecycle_events, 1:1 invoices
+    invoices | 1 per job | 1:1 jobs, 1:1 shops; triggers payment release on SETTLED
+    disputes | 0:1 per job | 1:1 jobs, 0:1 dispute_resolutions
+    performance_score_events | N per shop | Append-only audit log of each EWMA update
+
+    3.2 Core Table Schemas
+
+    3.2.1 customers
+    Field | Type | Constraints | Notes
+    customer_id | UUID | PK | gen_random_uuid()
+    email | VARCHAR(320) | NOT NULL; UNIQUE; encrypted | AES-256 at rest via pgcrypto extension
+    phone | VARCHAR(20) | NULLABLE; encrypted | E.164 format
+    display_name | VARCHAR(100) | NOT NULL | 
+    default_location | GEOGRAPHY | NULLABLE | Stored as PostGIS POINT; optional home address
+    stripe_customer_id | VARCHAR(255) | NULLABLE | Set on first payment method addition
+    created_at | TIMESTAMPTZ | NOT NULL DEFAULT now() | 
+    deleted_at | TIMESTAMPTZ | NULLABLE | Soft delete; GDPR erasure sets this + nullifies PII
+
+    3.2.2 job_scope_records
+    Field | Type | Constraints | Notes
+    jsr_id | UUID | PK | 
+    customer_id | UUID | FK → customers; NOT NULL | 
+    version | INTEGER | NOT NULL DEFAULT 1 | Incremented on any update; old versions retained
+    category | VARCHAR(20) | NOT NULL | HVAC | Plumbing | Electrical | General
+    sub_type | VARCHAR(100) | NOT NULL | Controlled vocabulary; FK → job_sub_types lookup
+    urgency_tier | CHAR(2) | NOT NULL | T1 | T2 | T3
+    location | GEOGRAPHY | NOT NULL | Customer service address; PostGIS POINT
+    location_zip | VARCHAR(10) | NOT NULL | Denormalized for demand signal queries
+    availability_window | TSTZRANGE | NULLABLE | Customer preferred time range
+    budget_ceiling_cents | INTEGER | NULLABLE | 
+    scope_narrative | VARCHAR(300) | NOT NULL | CA-normalized description
+    complexity_estimate | VARCHAR(10) | NOT NULL | LOW | MEDIUM | HIGH
+    estimated_value_cents | INTEGER | NOT NULL | From complexity lookup table; used in MAE filter
+    classification_confidence | NUMERIC(4,3) | NOT NULL | CA model output
+    scope_exceeds_ceiling | BOOLEAN | NOT NULL DEFAULT false | Flagged if estimated_value > $2,500
+    media_s3_keys | TEXT[] | DEFAULT ARRAY[]::TEXT[] | S3 object keys; max 3
+    status | VARCHAR(20) | NOT NULL DEFAULT 'PENDING' | PENDING | MATCHED | CLEARED | CANCELLED | NEEDS_REVIEW
+    created_at | TIMESTAMPTZ | NOT NULL DEFAULT now() | 
+
+    3.2.3 mae_results
+    Field | Type | Constraints | Notes
+    mae_result_id | UUID | PK | 
+    jsr_id | UUID | FK → job_scope_records; NOT NULL; UNIQUE | One MAE result per JSR
+    ran_at | TIMESTAMPTZ | NOT NULL | 
+    shops_in_pool | INTEGER | NOT NULL | Count after geo index pre-filter
+    shops_filtered | INTEGER | NOT NULL | Count after all hard filters
+    no_match | BOOLEAN | NOT NULL DEFAULT false | True if shops_filtered = 0
+    constraint_analysis | JSONB | NULLABLE | Only set when no_match = true; explains which filter eliminated all candidates
+    scoring_weights | JSONB | NOT NULL | Snapshot of weights used: {price, performance, availability, distance}
+
+    Ranked candidates are stored in a child table:
+
+    Field | Type | Constraints | Notes
+    candidate_id | UUID | PK | 
+    mae_result_id | UUID | FK → mae_results | 
+    shop_id | UUID | FK → shops | 
+    rank | SMALLINT | NOT NULL; 1–3 | 
+    composite_score | NUMERIC(6,4) | NOT NULL | Final weighted score
+    price_score | NUMERIC(6,4) | NOT NULL | Component score
+    performance_score | NUMERIC(6,4) | NOT NULL | Component score
+    availability_score | NUMERIC(6,4) | NOT NULL | Component score
+    distance_score | NUMERIC(6,4) | NOT NULL | Component score
+    raw_price_cents | INTEGER | NOT NULL | Pre-YIA price
+    distance_m | INTEGER | NOT NULL | Distance from shop base to JSR location
+    available_slot | TSTZRANGE | NOT NULL | Resolved appointment slot
+
+    3.2.4 contract_proposals
+    See Section 2.5.1 for the full ContractProposal schema. Additional database-level constraints:
+    CHECK (customer_price_cents = base_price_cents + platform_fee_cents)
+    CHECK (price_ceiling_cents = round(customer_price_cents * 1.15))
+    CHECK (status IN ('PENDING','CUSTOMER_CONFIRMED','SHOP_CONFIRMED','ACTIVATED','EXPIRED','DECLINED'))
+    UNIQUE (jsr_id, status) WHERE status = 'ACTIVATED' — only one activated proposal per JSR
+
+    3.2.5 jobs
+    Field | Type | Constraints | Notes
+    job_id | UUID | PK | 
+    proposal_id | UUID | FK → contract_proposals; NOT NULL; UNIQUE | 
+    jsr_id | UUID | FK → job_scope_records | Denormalized for query convenience
+    shop_id | UUID | FK → shops | 
+    customer_id | UUID | FK → customers | 
+    status | VARCHAR(20) | NOT NULL | See TMA state machine in 2.6.1
+    scope_creep_flag | BOOLEAN | NOT NULL DEFAULT false | 
+    appointment_window | TSTZRANGE | NOT NULL | Copied from proposal
+    shop_acknowledged_at | TIMESTAMPTZ | NULLABLE | 
+    shop_arrived_at | TIMESTAMPTZ | NULLABLE | 
+    job_started_at | TIMESTAMPTZ | NULLABLE | 
+    job_completed_at | TIMESTAMPTZ | NULLABLE | 
+    customer_rating | SMALLINT | NULLABLE; 1–5 | 
+    customer_rating_text | VARCHAR(500) | NULLABLE | 
+    rated_at | TIMESTAMPTZ | NULLABLE | 
+    payment_released_at | TIMESTAMPTZ | NULLABLE | 
+    created_at | TIMESTAMPTZ | NOT NULL DEFAULT now() | 
+
+    3.2.6 invoices
+    Field | Type | Constraints | Notes
+    invoice_id | UUID | PK | 
+    job_id | UUID | FK → jobs; NOT NULL; UNIQUE | One invoice per job
+    shop_id | UUID | FK → shops | 
+    submitted_at | TIMESTAMPTZ | NOT NULL | 
+    line_items | JSONB | NOT NULL | Array of {description, amount_cents}
+    total_cents | INTEGER | NOT NULL | Sum of line_items
+    ceiling_cents | INTEGER | NOT NULL | Copied from proposal.price_ceiling_cents
+    exceeds_ceiling | BOOLEAN | NOT NULL | Computed: total_cents > ceiling_cents
+    status | VARCHAR(20) | NOT NULL DEFAULT 'SUBMITTED' | SUBMITTED | APPROVED | HELD | PAID | DISPUTED
+    stripe_transfer_id | VARCHAR(255) | NULLABLE | Set on payment release
+
+
+    4. API Surface & Contracts
+    All external API endpoints are RESTful, versioned at /v1/, and authenticated via JWT Bearer tokens issued by the Auth Service (AWS Cognito). Internal service-to-service calls use mTLS with service account JWTs. All request and response bodies are JSON with Content-Type: application/json.
+
+    4.1 Authentication & Authorization
+    Token Type | Issued By | Scope
+    Customer JWT | Cognito User Pool (customer pool) | Read/write own intents, proposals, jobs; read own invoices
+    Shop JWT | Cognito User Pool (shop pool) | Read/write own agent config; read/write own jobs; submit invoices
+    Ops JWT | Cognito User Pool (ops pool) | Read all entities; write job status; resolve disputes; clear suspensions
+    Service JWT | Cognito Machine Client Credentials | Internal service-to-service; scoped per calling service
+    Webhook HMAC | Stripe webhook signing secret | Stripe payment events only; verified via HMAC-SHA256
+
+    All endpoints enforce row-level authorization: a customer JWT can only access resources where customer_id matches the token subject. A shop JWT can only access resources where shop_id matches. Violation returns 403 Forbidden with no resource information leaked.
+
+    4.2 Customer Endpoints
+    Method + Path | Auth | Request Body (key fields) | Response
+    POST /v1/intents | Customer JWT | customer_id, raw_description, location, availability_window?, budget_ceiling_cents?, media_attachments? | 201: jsr_id, status, classification
+    GET /v1/intents/:jsr_id | Customer JWT | — | 200: full JSR with current status
+    DELETE /v1/intents/:jsr_id | Customer JWT | — | 204: JSR cancelled; Kafka event emitted
+    GET /v1/proposals/:proposal_id | Customer JWT | — | 200: full Contract Proposal
+    POST /v1/proposals/:proposal_id/confirm | Customer JWT | acknowledged_flags?: string[] | 200: updated proposal (status → CUSTOMER_CONFIRMED)
+    POST /v1/proposals/:proposal_id/decline | Customer JWT | decline_reason?: string | 200: proposal DECLINED; next candidate proposal created
+    GET /v1/jobs | Customer JWT | ?status=, ?page=, ?limit= | 200: paginated job list
+    GET /v1/jobs/:job_id | Customer JWT | — | 200: full job with lifecycle events
+    POST /v1/jobs/:job_id/rate | Customer JWT | rating: 1–5, text?: string | 200: updated job with rating
+    POST /v1/jobs/:job_id/dispute | Customer JWT | reason_code: string, description: string, evidence_s3_keys?: string[] | 201: dispute_id; job status → DISPUTED
+
+    4.3 Shop Endpoints
+    Method + Path | Auth | Request Body (key fields) | Response
+    GET /v1/shop/agent | Shop JWT | — | 200: full Shop Agent config
+    PATCH /v1/shop/agent | Shop JWT | Partial ShopAgent config (all fields optional except shop_id) | 200: updated config; cache invalidated
+    PUT /v1/shop/agent/calendar | Shop JWT | availability_calendar: iCal-compatible JSONB | 200: updated calendar; cache invalidated
+    GET /v1/shop/proposals | Shop JWT | ?status=PENDING | 200: pending proposals awaiting ACK
+    POST /v1/shop/proposals/:id/ack | Shop JWT | — | 200: proposal → SHOP_CONFIRMED
+    POST /v1/shop/proposals/:id/decline | Shop JWT | decline_reason: string | 200: proposal DECLINED; MAE re-run
+    GET /v1/shop/jobs | Shop JWT | ?status=, ?page= | 200: paginated job list
+    POST /v1/shop/jobs/:id/arrived | Shop JWT | — | 200: job status → IN_PROGRESS
+    POST /v1/shop/jobs/:id/completed | Shop JWT | — | 200: job status → COMPLETED
+    POST /v1/shop/jobs/:id/invoice | Shop JWT | line_items: [{description, amount_cents}] | 201: invoice_id; held if exceeds ceiling
+    GET /v1/shop/performance | Shop JWT | — | 200: performance_score, history, component breakdown
+
+    4.4 Operations Endpoints
+    Method + Path | Auth | Request Body (key fields) | Response
+    GET /v1/ops/queue | Ops JWT | ?type=, ?priority= | 200: paginated Operations queue items with SLA countdown
+    POST /v1/ops/queue/:id/resolve | Ops JWT | action: string, notes: string | 200: queue item resolved; downstream action triggered
+    GET /v1/ops/shops/:id | Ops JWT | — | 200: full shop + agent + performance history
+    POST /v1/ops/shops/:id/suspend | Ops JWT | flag_code: string, reason: string | 200: suspension flag added; agent removed from MAE
+    POST /v1/ops/shops/:id/reinstate | Ops JWT | flag_code: string, notes: string | 200: flag cleared; agent restored to MAE if no remaining flags
+    GET /v1/ops/disputes/:id | Ops JWT | — | 200: dispute + evidence + job context
+    POST /v1/ops/disputes/:id/resolve | Ops JWT | outcome: 'RELEASE'|'PARTIAL'|'REFUND', notes: string, amount_cents?: integer | 200: dispute resolved; payment actioned
+    GET /v1/ops/supply-gaps | Ops JWT | ?zip=, ?category=, ?from= | 200: no-match events with constraint analysis
+    POST /v1/ops/yia/:result_id/approve | Ops JWT | multiplier?: float | 200: YIA adjustment approved or overridden (Year 1 advisory mode)
+
+    4.5 Webhook Events (Inbound from Stripe)
+    Stripe Event | Handler | Action
+    payment_intent.succeeded | PaymentWebhookHandler | Mark escrow charged; update job status to ESCROW_HELD
+    payment_intent.payment_failed | PaymentWebhookHandler | Mark activation failed; void proposal; notify customer
+    transfer.created | PaymentWebhookHandler | Confirm shop payout initiated; update invoice.stripe_transfer_id
+    account.updated | ShopWebhookHandler | Sync Stripe Connect account status; update bank_account_ref validity
+
+
+    5. Infrastructure & Deployment
+    5.1 Kubernetes Service Topology
+    Each agent and service is a distinct Kubernetes Deployment in the fixerity namespace. Services are grouped into three tiers by criticality:
+
+    Tier | Services | Scaling Policy
+    Critical Path (Tier 1) | API Gateway, CA, MAE, CGA, Activation Service | HPA: min 3 pods, max 20; target 60% CPU; PodDisruptionBudget: max 1 unavailable
+    Supporting (Tier 2) | SAS, YIA (advisory), TMA, Payment Service | HPA: min 2 pods, max 10; target 70% CPU
+    Background (Tier 3) | SuspensionEvaluator, ProposalExpiry, YIA Utilization Updater, Notification Service | CronJob or min 1 pod; no HPA
+
+    5.2 Service Resource Allocations
+    Service | CPU Request/Limit | Memory Request/Limit | Notes
+    CA | 500m / 2000m | 1Gi / 4Gi | BERT inference; GPU node affinity optional in Year 2
+    MAE | 500m / 1500m | 512Mi / 2Gi | Stateless; geo queries are DB-bound
+    YIA | 250m / 1000m | 512Mi / 2Gi | Advisory mode: low traffic; Year 2 may need more
+    CGA | 250m / 500m | 256Mi / 1Gi | Mostly template rendering + PDF generation
+    SAS | 250m / 500m | 256Mi / 1Gi | Read-heavy; most traffic served from Redis
+    TMA | 250m / 500m | 256Mi / 1Gi | Event-driven; low sustained load
+    API Gateway (Kong) | 500m / 2000m | 512Mi / 2Gi | 
+    Activation Service | 250m / 500m | 256Mi / 512Mi | Stripe API calls; mostly I/O wait
+
+    5.3 Kafka Topic Catalogue
+    Topic | Producers | Customers | Retention
+    intent.created | CA | MAE | 7 days
+    intent.review_needed | CA | Operations Queue Service | 30 days
+    intent.no_match | MAE | Operations Queue Service | 30 days
+    mae.result_ready | MAE | YIA | 7 days
+    yia.pricing_ready | YIA | CGA | 7 days
+    proposal.created | CGA | Notification Service | 7 days
+    proposal.customer_confirmed | API Layer | Notification Service, SAS | 7 days
+    proposal.activated | Activation Service | TMA, Calendar Service, Notification Service | 30 days
+    proposal.expired | ProposalExpiry | MAE (re-run with candidate 2) | 7 days
+    job.lifecycle_event | API Layer (shop actions) | TMA | 90 days
+    job.disputed | API Layer | Operations Queue Service, TMA | 90 days
+    job.settled | TMA | Payment Service | 90 days
+    payment.escrow_charged | Stripe Webhook | Activation Service, TMA | 90 days
+    payment.transfer_created | Stripe Webhook | TMA, Notification Service | 90 days
+    shop.agent_updated | SAS | Redis Cache Invalidator, MAE | 7 days
+    shop.suspended | SuspensionEvaluator | Notification Service, MAE | 30 days
+
+    5.4 Database Index Strategy
+    Critical indexes for the query patterns on the hot path:
+    -- Shop Agent geo-search (MAE hard filter stage 4) CREATE INDEX idx_sa_location_gist   ON shop_agents USING GIST (base_location);  -- Shop Agent active + category filter (MAE hard filter stages 1–2) CREATE INDEX idx_sa_active_categories   ON shop_agents (active, suspension_flags)   WHERE active = true AND array_length(suspension_flags, 1) IS NULL;  -- JSR status lookup (Customer intent status check) CREATE INDEX idx_jsr_customer_status   ON job_scope_records (customer_id, status, created_at DESC);  -- Demand signal query (YIA demand_signal computation) CREATE INDEX idx_jsr_zip_category_created   ON job_scope_records (location_zip, category, created_at DESC)   WHERE status != 'CANCELLED';  -- Contract Proposal confirmation lookup CREATE INDEX idx_proposals_jsr_status   ON contract_proposals (jsr_id, status);  -- Job lifecycle — shop view CREATE INDEX idx_jobs_shop_status   ON jobs (shop_id, status, appointment_window);  -- Performance score events — EWMA recalculation CREATE INDEX idx_pse_shop_created   ON performance_score_events (shop_id, created_at DESC);
+
+    5.5 CI/CD Pipeline
+    Source control: GitHub. All services in a monorepo under packages/. Shared types in packages/shared-types (TypeScript).
+    CI: GitHub Actions. On every PR: lint (ESLint + Prettier), type-check (tsc --noEmit), unit tests (Jest), integration tests against a Dockerized test environment (PostgreSQL + Kafka + Redis containers). Target: < 8 min CI run.
+    Container builds: Docker multi-stage builds. Images pushed to AWS ECR on merge to main. Image tags: {service}-{git-sha}-{timestamp}.
+    Deployment: ArgoCD watches ECR for new image tags. Deploys to staging automatically. Production deployment requires manual approval from CTO or lead engineer via ArgoCD UI.
+    Helm charts: One chart per service under deploy/helm/. Values files for staging and production. Secrets injected at deploy time from AWS Secrets Manager via External Secrets Operator.
+    Database migrations: Flyway. Migrations run as a Kubernetes Job before the new service pod starts. Forward-only migrations only; no destructive operations without a compensating migration.
+
+    5.6 Observability Stack
+    Signal | Tool | Key Dashboards / Alerts
+    Distributed traces | Datadog APM | End-to-end pipeline latency; per-agent p50/p95/p99; error rate by agent
+    Structured logs | Datadog Logs | All agent inputs/outputs logged at DEBUG (staging) and INFO (production); PII fields redacted via log processor
+    Metrics | Datadog Metrics (StatsD) | JSR created/hr; MAE no-match rate; proposal confirm rate; job completion rate; p95 pipeline latency
+    RUM | Datadog RUM | Customer intake drop-off funnel; time-to-proposal; confirmation rate by device type
+    Uptime | Datadog Synthetics | Synthetic customer intake flow every 5 minutes from 3 regions; alert on failure
+    Alerting | Datadog → PagerDuty | P1: any Tier 1 service error rate > 1% for 2min; P2: MAE no-match rate > 20% for 10min; P3: YIA anomaly
+
+
+    6. Security Architecture
+    6.1 Encryption
+    All data in transit: TLS 1.3 minimum. mTLS between internal services.
+    All data at rest: AES-256 via AWS KMS customer-managed keys. Separate KMS keys for: customer PII, shop PII, payment references, and application data.
+    PII fields (customer email, phone; shop personal data): Encrypted at the application layer using pgcrypto before storage. Database-level encryption is defense-in-depth.
+    Customer location: Full address stored only for the duration of the active job. Post-settlement, address is reduced to ZIP code only. Raw address deleted from job record 72 hours after settlement.
+
+    6.2 Payment Security
+    No raw card data touches Fixerity infrastructure. Stripe.js handles card entry in the browser; tokenized references only are stored.
+    Stripe Connect for shop payouts: Shop bank account details held exclusively by Stripe. Fixerity stores only the Stripe Connect Account ID.
+    Escrow: Implemented via Stripe Payment Intents with manual capture. Funds are authorized at activation and captured at settlement. If settlement is disputed, capture is withheld pending resolution.
+
+    6.3 Network Security
+    All ingress through AWS WAF + Shield Standard. Rules: rate limiting (100 req/min per IP on public endpoints), OWASP Top 10 ruleset, geo-blocking (US-only for MVP).
+    Private subnets: All application and database services run in private subnets with no direct internet access. Outbound via NAT Gateway.
+    Security groups: Principle of least privilege. Each service can only connect to its direct dependencies. No service has broad VPC-level access.
+    Kafka: MSK cluster in isolated subnet. Only application services in the private subnet can connect. No public broker endpoints.
+
+
+    7. Failure Modes & Resilience
+    7.1 Pipeline Failure Handling
+    Failure Point | Behavior | Recovery | Customer Impact
+    CA classification fails | JSR created with status NEEDS_REVIEW; Kafka event emitted | Operations staff manually classify and release to MAE | 15-min delay message shown
+    MAE no-match | jsr.no_match event emitted; constraint analysis logged | Customer offered constraint relaxation options | Informed; can relax filters
+    MAE timeout (> 2s) | Pipeline halts; JSR status set to MATCHING_TIMEOUT; retry after 30s (max 3) | Auto-retry; if 3 failures → Operations queue | Spinner; auto-retried silently
+    YIA service down | CGA uses shop base_rate with multiplier = 1.0 (no adjustment) | Advisory mode: no impact. Year 2: fallback to 1.0x is default | None (price slightly different)
+    CGA PDF generation fails | Proposal persisted without PDF; PDF regenerated async; retry up to 5 times | Async retry with exponential backoff | None visible
+    Stripe escrow charge fails | Activation fails; proposal voided; customer notified; MAE re-run offered | Customer updates payment method; new intake flow | Activation fails; re-prompted
+    Shop ACK timeout | After 15 min: proposal DECLINED; candidate 2 proposal created automatically | Auto-advance; customer shown new proposal | Slight delay; new proposal shown
+    TMA event processing lag | Job lifecycle events queue in Kafka; TMA processes in order; no data loss | Kafka retention: 90 days on job topics | Delayed score updates; no user impact
+
+    7.2 Database Resilience
+    Aurora Multi-AZ: Automatic failover to read replica promoted to writer in < 30 seconds. Application layer uses a connection pool (pg-pool) with reconnect logic (max 3 retries, exponential backoff).
+    Read replicas: MAE and SAS read from read replicas for non-critical-path queries. Write operations always target the writer endpoint.
+    Point-in-time recovery: Aurora automated backups every 5 minutes. 35-day retention. RPO = 5 minutes.
+    Schema migrations: Flyway with baseline version. All migrations are idempotent and forward-only. Migration failures halt deployment; rollback is a new migration.
+
+    7.3 Idempotency
+    All state-mutating API endpoints accept an Idempotency-Key header (UUID). The API layer stores the response for each idempotency key for 24 hours (Redis). Duplicate requests within the window return the cached response without re-executing the operation. This prevents double-charges, double-activations, and duplicate job lifecycle events from client retries.
+
+
+    8. Appendix
+    8.1 Environment Variables (Critical Path Services)
+    # Shared across all services DATABASE_URL               # Aurora writer endpoint (from Secrets Manager) DATABASE_READER_URL        # Aurora read replica endpoint REDIS_URL                  # ElastiCache primary endpoint KAFKA_BROKERS              # MSK broker list (comma-separated) AWS_REGION=us-west-2  # CA CA_MODEL_S3_BUCKET        # S3 bucket containing BERT model artifacts CA_CONFIDENCE_THRESHOLD=0.75 CA_MAX_CLARIFICATIONS=2 CA_MAX_INPUT_CHARS=500  # MAE MAE_WEIGHT_PRICE=0.35 MAE_WEIGHT_PERFORMANCE=0.30 MAE_WEIGHT_AVAILABILITY=0.20 MAE_WEIGHT_DISTANCE=0.15 MAE_TIE_THRESHOLD=0.02 MAE_CACHE_TTL_SECONDS=30  # YIA YIA_MIN_MULTIPLIER=0.80 YIA_MAX_MULTIPLIER=1.25 YIA_ADVISORY_MODE=true     # Set false in Year 2 YIA_DEMAND_WINDOW_MINUTES=120 YIA_DEMAND_THRESHOLD_LOW=3 YIA_DEMAND_THRESHOLD_HIGH=5  # CGA CGA_PROPOSAL_EXPIRY_SECONDS=1800 CGA_PRICE_CEILING_MULTIPLIER=1.15 CGA_PLATFORM_FEE_RATE=0.10  # Payments STRIPE_SECRET_KEY          # From Secrets Manager STRIPE_WEBHOOK_SECRET      # From Secrets Manager STRIPE_PLATFORM_ACCOUNT_ID
+
+    8.2 SLO Targets
+    SLO | Target | Measurement Window
+    API availability (all Tier 1 services) | > 99.5% | Rolling 30 days
+    Pipeline end-to-end latency p95 | < 8 seconds | Rolling 24 hours
+    CA classification latency p95 | < 3 seconds | Rolling 24 hours
+    MAE latency p95 | < 2 seconds | Rolling 24 hours
+    Proposal confirmed → activated | < 20 seconds p95 | Rolling 24 hours
+    Payment escrow charge success rate | > 98% | Rolling 7 days
+    Kafka customer lag (job.lifecycle_event) | < 10 seconds | Continuous
+    Database write latency p95 | < 50ms | Rolling 24 hours
+    Aurora failover RTO | < 60 seconds | Per incident
+
+    8.3 Document Revision History
+    Version | Date | Changes
+    1.0 | Q1 2026 | Initial release. Covers full agent architecture, data model, API surface, and infrastructure for MVP (single metro, beachhead verticals).
+    1.1 | Nov 2026 | Terminology aligned with the Fixerity overview and pitch deck: consumer → customer, provider → shop, Consumer Intent Agent (CIA) → Customer Agent (CA), Provider Agent Service (PAS) → Shop Agent Service (SAS). Applied to schema, API paths, events, indexes and environment variables. Added Section 1.4 Terminology & Naming Conventions.
+
+    — End of Document —

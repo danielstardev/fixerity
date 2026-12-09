@@ -1,0 +1,89 @@
+/* Shared look for every page: the landing page's gold, ivory and near-black, in Outfit (owner request,
+   2026-12-07; the signed-in pages were pink and navy before). Components only use these class names. */
+:root {
+  --accent: #f5aa00;
+  --accent-dark: #b87800;
+  --ink: #17130a;
+  --line: #f1e2bd;
+  --soft: #fff3d1;
+  /* gold is too light for text on white: links and accent-coloured text use this darker gold */
+  --accent-text: #925d00;
+  --gutter: clamp(16px, 5.6vw, 75px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-sans), system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.45; color: var(--ink); background: #fff8e8; }
+a { color: var(--accent-dark); }
+h1 { font-size: 24px; margin: 0 0 14px; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 18px; margin: 20px 0 8px; font-weight: 700; letter-spacing: -0.015em; }
+h3 { font-size: 15px; margin: 14px 0 6px; }
+main { max-width: 1080px; margin: 0 auto; padding: 22px 16px 40px; }
+.banner { background: #fff3c4; border-bottom: 1px solid #d9b100; padding: 6px 16px; font-weight: 600; text-align: center; }
+
+/* brand */
+.brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+/* the brand mark: gold F on a black disc (the same file the landing page uses) */
+.brand-badge { display: block; width: 36px; height: 36px; border-radius: 50%; background: url('/gold/brand-mark.svg') center / contain no-repeat; }
+.brand-badge svg { display: none; }
+.brand-name { font-size: 25px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+
+/* link-buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 7px 22px; border-radius: 8px; border: 1.5px solid var(--accent); font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.btn-primary { color: #000; background: linear-gradient(180deg, #ffbe2e, #f5aa00); box-shadow: 0 6px 14px rgba(245, 170, 0, 0.22); }
+.btn-primary:hover { background: linear-gradient(180deg, #ffb515, #e39b00); }
+.btn-outline { color: var(--ink); background: #fff; }
+.btn-outline svg { color: var(--accent-text, #925d00); }
+.btn-outline:hover { background: #fffaf0; }
+.btn-lg { padding: 11px 32px; font-size: 19px; }
+.btn:focus-visible, .site-links a:focus-visible, button:focus-visible { outline: 3px solid rgba(245, 170, 0, 0.35); outline-offset: 2px; }
+
+/* public header (home, sign in, sign up) */
+.site-header { background: #fffdf6; border-bottom: 1px solid #f1e2bd; }
+.site-header-inner { max-width: 1320px; margin: 0 auto; padding: 5px var(--gutter); min-height: 54px; display: flex; align-items: center; gap: 24px; }
+.site-header .brand { text-decoration: none; }
+.site-links { flex: 1; display: flex; justify-content: center; gap: clamp(18px, 3vw, 44px); }
+.site-links a, .site-links span { color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.site-links a:hover { color: var(--accent-text, #925d00); }
+.site-links span { cursor: default; }
+.site-actions { display: flex; gap: 16px; }
+@media (max-width: 980px) { .site-links { display: none; } .site-actions { margin-left: auto; } }
+@media (max-width: 480px) { .site-actions { gap: 8px; } .site-actions .btn { padding: 6px 12px; font-size: 14px; } .brand-name { font-size: 21px; } }
+
+/* signed-in navigation */
+.nav { background: #fff; color: var(--ink); padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; border-bottom: 1px solid #f1e2bd; }
+.nav a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; font-weight: 500; padding: 4px 0; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--accent-text, #925d00); }
+.nav a.active { color: var(--accent-text, #925d00); border-bottom-color: var(--accent); }
+.nav .brand { margin-right: 10px; border: 0; }
+.nav .spacer { flex: 1; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; box-shadow: 0 4px 14px rgba(120, 84, 0, 0.05); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+label { display: block; font-weight: 600; margin: 8px 0 3px; }
+label.inline { display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 2px 10px 2px 0; }
+input[type='text'], input[type='email'], input[type='password'], input[type='number'], input[type='date'], input[type='time'], input[type='datetime-local'], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid #d6c9a6; border-radius: 8px; font: inherit; color: inherit; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(245, 170, 0, 0.35); border-color: var(--accent); }
+input[type='radio'], input[type='checkbox'] { accent-color: var(--accent); }
+textarea { min-height: 70px; }
+button { font: inherit; font-weight: 600; padding: 7px 16px; border: 1.5px solid var(--accent); border-radius: 8px; background: linear-gradient(180deg, #ffbe2e, #f5aa00); color: #000; cursor: pointer; }
+button.secondary { background: #fff; color: var(--ink); }
+button.danger { background: #a11a1a; border-color: #a11a1a; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #f1e6cc; vertical-align: top; }
+th { background: #fff3d6; font-size: 13px; }
+.badge { display: inline-block; padding: 1px 9px; border: 1px solid #e9c76a; border-radius: 10px; font-size: 12px; font-weight: 600; background: #fffaf0; }
+.error { background: #fdecec; border: 1px solid #c0392b; padding: 8px 10px; border-radius: 8px; margin: 8px 0; }
+.notice { background: #fff; border: 1px solid var(--line); padding: 8px 10px; border-radius: 8px; margin: 8px 0; }
+.warn { background: #fff6dd; border: 1px solid #c79a00; padding: 8px 10px; border-radius: 8px; margin: 8px 0; }
+.muted { color: #5f5a4c; font-size: 13px; }
+.kv { display: grid; grid-template-columns: 200px 1fr; gap: 4px 12px; }
+.kv dt { font-weight: 600; }
+.kv dd { margin: 0; }
+pre { background: #faf5e8; padding: 8px; overflow: auto; font-size: 12px; border-radius: 6px; }
+
+/* 3D icons: transparent cut-outs made from design/Fixerity_Pink_3D_Icons. */
+/* the 3D icon pack is drawn in pink; it is shown in gold everywhere */
+.icon3d { display: block; object-fit: contain; filter: sepia(1) saturate(5) hue-rotate(-14deg); }

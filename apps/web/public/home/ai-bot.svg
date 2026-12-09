@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Fixerity robot mascot">
+<defs><linearGradient id="shell" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#ffe6f2"/><stop offset="1" stop-color="#f6a5cd"/></linearGradient><linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff3986"/><stop offset="1" stop-color="#d90050"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#383044"/><stop offset="1" stop-color="#100e21"/></linearGradient></defs>
+<path d="M79 154C56 157 45 177 50 190C55 202 69 195 83 183M177 154C200 157 211 177 206 190C201 202 187 195 173 183" fill="url(#shell)" stroke="#e8a0c2" stroke-width="2.5"/>
+<path d="M89 145Q128 132 167 145Q192 166 184 194Q177 218 128 219Q79 218 72 194Q64 166 89 145Z" fill="url(#shell)" stroke="#e8a0c2" stroke-width="2.5"/>
+<rect x="37" y="78" width="28" height="54" rx="13" fill="url(#pink)" stroke="#c90050" stroke-width="2"/><rect x="191" y="78" width="28" height="54" rx="13" fill="url(#pink)" stroke="#c90050" stroke-width="2"/>
+<path d="M53 94C53 50 83 29 128 29S203 50 203 94V113C203 148 174 160 128 160S53 148 53 113Z" fill="url(#shell)" stroke="#e8a0c2" stroke-width="2.5"/>
+<path d="M69 97C69 63 93 49 128 49S187 63 187 97V110C187 137 164 144 128 144S69 137 69 110Z" fill="url(#face)" stroke="#fff" stroke-width="3"/>
+<path d="M87 101Q96 83 105 101M151 101Q160 83 169 101M117 113Q128 125 139 113" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="183" r="21" fill="url(#pink)"/><path d="M115 181L128 170L141 181M119 179V195H137V179M125 195V186H131V195" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
